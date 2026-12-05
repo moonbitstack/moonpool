@@ -19,12 +19,14 @@
 /// `hold` (milliseconds a borrow lasts), `ticks`, `seed`, `fail` (percent of makes
 /// that fail), `breaker` (1 to put one in front), `burst` (1 for waves), `cpu`
 /// (thousandths).
+#export_name("run")
 pub fn run(spec : String) -> String {
   json(simulate(Config::parse(spec)))
 }
 
 ///|
 /// The same run, printed as a table: one row a second, then the counters.
+#export_name("table")
 pub fn table(spec : String) -> String {
   let cfg = Config::parse(spec)
   let report = simulate(cfg)

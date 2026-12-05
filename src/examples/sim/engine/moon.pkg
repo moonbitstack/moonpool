@@ -5,5 +5,7 @@ import {
 }
 
 options(
-  link: { "js": { "exports": [ "run", "table" ], "format": "esm" } },
+  link: { "js": { "format": "esm" } },
 )
+
+pkgtype(kind: "foreign_library")

@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonpool</title><circle cx="32" cy="32" r="20" fill="none" stroke="#124d76" stroke-width="2.4" stroke-dasharray="3 3.4"/><path d="M38.60 12.00L35.30 17.72L28.70 17.72L25.40 12.00L28.70 6.28L35.30 6.28Z" fill="#c9402b"/><path d="M55.92 22.00L52.62 27.72L46.02 27.72L42.72 22.00L46.02 16.28L52.62 16.28Z" fill="#124d76"/><path d="M55.92 42.00L52.62 47.72L46.02 47.72L42.72 42.00L46.02 36.28L52.62 36.28Z" fill="#d9a017"/><path d="M38.60 52.00L35.30 57.72L28.70 57.72L25.40 52.00L28.70 46.28L35.30 46.28Z" fill="#124d76"/><path d="M21.28 42.00L17.98 47.72L11.38 47.72L8.08 42.00L11.38 36.28L17.98 36.28Z" fill="#217f6b"/><path d="M21.28 22.00L17.98 27.72L11.38 27.72L8.08 22.00L11.38 16.28L17.98 16.28Z" fill="#124d76"/><path d="M40.40 32.00L36.20 39.27L27.80 39.27L23.60 32.00L27.80 24.73L36.20 24.73Z" fill="none" stroke="#124d76" stroke-width="3.2" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>moonpool</title>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#0f2926" stroke="#1f4d47" stroke-width="2"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-dasharray="16 14"/>
+  <polygon points="32,10 38,13.5 38,20.5 32,24 26,20.5 26,13.5" fill="#f59e0b"/>
+  <polygon points="16,38 22,41.5 22,48.5 16,52 10,48.5 10,41.5" fill="#5eead4"/>
+  <polygon points="48,38 54,41.5 54,48.5 48,52 42,48.5 42,41.5" fill="#5eead4"/>
+</svg>

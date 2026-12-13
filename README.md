@@ -139,6 +139,16 @@ The steps and the recordings are in `scripts/reference/` and
 `src/reference_vectors_wbtest.mbt`, and CI runs the references again and fails when the
 recording no longer matches what they answer.
 
+## Cooperative async pool (`moonpool/async`)
+
+For coroutine runtimes (`native`, `wasm`, `js`), `moonbitstack/moonpool/async` wraps `Pool` with FIFO waiter wakeups, optional health checks, and `ErrorClass`-aware eviction (`Broken` discards, `Refused`/`Exceeded` returns):
+
+```moonbit
+async fn run_with_pool(pool : @async.AsyncPool[Int]) -> Int {
+  pool.with_resource(conn => conn + 1)
+}
+```
+
 ## One owner
 
 A `Pool` holds mutable state and no lock: it belongs to one task. Several tasks sharing one

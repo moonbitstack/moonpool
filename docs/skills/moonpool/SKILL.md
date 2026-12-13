@@ -99,6 +99,10 @@ fn tuned() -> @moonpool.Pool[Int] {
 
 `Ward::new(breaker?, bucket?, backoff?, shedder?, limiter?)` puts moonward's guards in front of making new resources; a pool with an empty ward behaves as one without. A `Limiter` is the one part about concurrency rather than failure: it holds a lease for every loan, answers `Wait` when its ceiling is reached, and moves that ceiling with the round-trip times the loans report.
 
+## Async wrapper (`moonpool/async`)
+
+Use `moonbitstack/moonpool/async` for cooperative `acquire` / `release` / `with_resource` with FIFO waiter wakeups, optional `health` checks, and `release_classified` (`Broken` drops, `Refused` / `Exceeded` returns).
+
 ## Several backends
 
 `pick(pools, now, first~, second~)` draws two pools and keeps the one that refuses less, then the one with fewer in use. `RoundRobin` and `Weighted` choose between targets that have no pool behind them.

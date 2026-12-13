@@ -378,6 +378,41 @@ pub fn[T] Pool::drop(self : Pool[T], item : T) -> Unit {
 }
 
 ///|
+/// Return or discard a lent resource according to a classified error.
+///
+/// `Broken` drops the slot (`false`); `Refused` and `Exceeded` treat the
+/// resource itself as healthy and hand it back via [`Pool::give`].
+pub fn[T] Pool::release_classified(
+  self : Pool[T],
+  item : T,
+  now : Int64,
+  cls : @moonward.ErrorClass,
+) -> Bool {
+  match cls {
+    @moonward.Broken => {
+      self.drop(item)
+      false
+    }
+    @moonward.Refused | @moonward.Exceeded => self.give(item, now)
+  }
+}
+
+///|
+/// Return or discard a lent resource according to an [`ErrorClassified`] error.
+pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(
+  self : Pool[T],
+  item : T,
+  now : Int64,
+  err : E,
+) -> Bool {
+  self.release_classified(
+    item,
+    now,
+    @moonward.ErrorClassified::error_class(err),
+  )
+}
+
+///|
 /// Every idle resource that has sat longer than `keep` or lived longer than `life`,
 /// removed from the pool and handed back for the caller to close.
 ///

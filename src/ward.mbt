@@ -41,6 +41,7 @@ pub fn Ward::new(
 pub using @moonward {
   type Backoff,
   type Bucket,
+  type ErrorClass,
   type Gate,
   type Jitter,
   type Sliding,

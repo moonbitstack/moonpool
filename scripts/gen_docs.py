@@ -96,7 +96,7 @@ def items_of(folder):
                 items.append(block)
                 block = None
             continue
-        m = re.match(r"pub fn(?:\[T\])?\s+(\w+)::(\w+)", line)
+        m = re.match(r"pub fn(?:\[[^\]]*\])?\s+(\w+)::(\w+)", line)
         if m:
             items.append(
                 {
@@ -107,7 +107,7 @@ def items_of(folder):
                 }
             )
             continue
-        m = re.match(r"pub fn(?:\[T\])?\s+(\w+)", line)
+        m = re.match(r"pub fn(?:\[[^\]]*\])?\s+(\w+)", line)
         if m:
             items.append({"kind": "fn", "name": m.group(1), "sig": line})
             continue

@@ -228,3 +228,39 @@ test "the preset is the one every connection pool in reach uses" {
   assert_eq(limits.keep, @moondate.Span::new(minutes=30L))
   assert_eq(limits.life, forever)
 }
+
+///|
+priv suberror PoolTestErr {
+  BadInput
+  RateLimited
+  ConnReset
+}
+
+///|
+impl @moonward.ErrorClassified for PoolTestErr with fn error_class(self) {
+  match self {
+    BadInput => @moonward.Refused
+    RateLimited => @moonward.Exceeded
+    ConnReset => @moonward.Broken
+  }
+}
+
+///|
+test "release_classified drops Broken and returns Refused or Exceeded" {
+  let p : Pool[Int32] = Pool::new(limits=Limits::new(size=2, idle=1))
+  assert_eq(p.take(0L) is Make, true)
+  p.made(10, 0L)
+  assert_eq(p.take(0L) is Make, true)
+  p.made(20, 0L)
+  // Refused returns item to idle pool.
+  assert_eq(p.release_error(10, 1L, BadInput), true)
+  assert_eq(p.idle(), 1)
+  // Exceeded also keeps healthy item, but idle=1 overflows so give returns false.
+  assert_eq(p.release_error(20, 1L, RateLimited), false)
+  assert_eq(p.idle(), 1)
+  // Re-borrow 10 and drop it as Broken.
+  assert_eq(p.take(2L) is Ready(10), true)
+  assert_eq(p.release_error(10, 3L, ConnReset), false)
+  assert_eq(p.live(), 0)
+  assert_eq(p.idle(), 0)
+}

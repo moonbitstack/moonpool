@@ -71,6 +71,8 @@ pub fn[T] Pool::loans(Self[T], Int64) -> Array[Lent[T]]
 pub fn[T] Pool::made(Self[T], T, Int64) -> Unit
 pub fn[T] Pool::new(limits? : Limits, ward? : Ward) -> Self[T]
 pub fn[T] Pool::refusal(Self[T], Int64) -> Double
+pub fn[T] Pool::release_classified(Self[T], T, Int64, @moonward.ErrorClass) -> Bool
+pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(Self[T], T, Int64, E) -> Bool
 pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32) -> Taken[T]
 pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -> Unit
 
@@ -108,6 +110,8 @@ pub fn Weighted::pick(Self, ArrayView[(String, Int32)]) -> Int32
 pub using @moonward {type Backoff}
 
 pub using @moonward {type Bucket}
+
+pub using @moonward {type ErrorClass}
 
 pub using @moonward {type Gate}
 

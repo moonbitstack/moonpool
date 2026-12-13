@@ -1,0 +1,47 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpool/async"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moondate",
+  "moonbitstack/moonpool",
+  "moonbitstack/moonward",
+}
+
+// Values
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PoolError {
+  Closed
+  Shed
+  Timeout
+  Exhausted
+}
+pub fn PoolError::error_class(Self) -> @moonward.ErrorClass
+pub fn PoolError::output(Self, &Logger) -> Unit
+pub fn PoolError::to_string(Self) -> String
+pub impl Show for PoolError
+pub impl @moonward.ErrorClassified for PoolError
+
+// Types and methods
+pub struct AsyncPool[T] {
+  // private fields
+}
+pub async fn[T] AsyncPool::acquire(Self[T], roll? : Double, cpu? : Int32) -> T
+pub fn[T] AsyncPool::books(Self[T]) -> @moonpool.Books
+pub fn[T] AsyncPool::busy(Self[T]) -> Int32
+pub async fn[T] AsyncPool::close(Self[T]) -> Unit
+pub async fn[T] AsyncPool::discard(Self[T], T) -> Unit
+pub async fn[T] AsyncPool::evict(Self[T]) -> Int32
+pub fn[T] AsyncPool::idle(Self[T]) -> Int32
+pub fn[T] AsyncPool::is_closed(Self[T]) -> Bool
+pub fn[T] AsyncPool::live(Self[T]) -> Int32
+pub fn[T] AsyncPool::new(async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, now? : () -> Int64, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span) -> Self[T]
+pub async fn[T] AsyncPool::release(Self[T], T) -> Unit
+pub async fn[T] AsyncPool::release_classified(Self[T], T, @moonward.ErrorClass) -> Unit
+pub async fn[T, R] AsyncPool::with_resource(Self[T], async (T) -> R, roll? : Double, cpu? : Int32) -> R
+
+// Type aliases
+
+// Traits

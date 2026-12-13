@@ -68,6 +68,8 @@
 <li><a href="#pool-Pool-made">made</a></li>
 <li><a href="#pool-Pool-new">new</a></li>
 <li><a href="#pool-Pool-refusal">refusal</a></li>
+<li><a href="#pool-Pool-release_classified">release_classified</a></li>
+<li><a href="#pool-Pool-release_error">release_error</a></li>
 <li><a href="#pool-Pool-take">take</a></li>
 <li><a href="#pool-Pool-unmade">unmade</a></li>
 </ol></li>
@@ -91,6 +93,7 @@
 <h4>Re-exported</h4><ol>
 <li><a href="#pool-Backoff">Backoff</a></li>
 <li><a href="#pool-Bucket">Bucket</a></li>
+<li><a href="#pool-ErrorClass">ErrorClass</a></li>
 <li><a href="#pool-Gate">Gate</a></li>
 <li><a href="#pool-Jitter">Jitter</a></li>
 <li><a href="#pool-Sliding">Sliding</a></li>
@@ -105,7 +108,7 @@
         Every public type, method and value of the package. A signature is what the compiler
         reports, and the note under it is the one written beside the code.
       </p>
-      <p class="tiny dim" style="margin-top:0.7rem">1 package · 38 public items</p>
+      <p class="tiny dim" style="margin-top:0.7rem">1 package · 41 public items</p>
     </header>
 
     <div class="api-filter">
@@ -226,6 +229,16 @@
 
 <pre class="sig">pub fn[T] Pool::refusal(Self[T], Int64) -&gt; Double</pre>
 </div>
+<div class="entry" id="pool-Pool-release_classified">
+<h3><span class="kind">fn</span>Pool::release_classified</h3>
+
+<pre class="sig">pub fn[T] Pool::release_classified(Self[T], T, Int64, @moonward.ErrorClass) -&gt; Bool</pre>
+</div>
+<div class="entry" id="pool-Pool-release_error">
+<h3><span class="kind">fn</span>Pool::release_error</h3>
+
+<pre class="sig">pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(Self[T], T, Int64, E) -&gt; Bool</pre>
+</div>
 <div class="entry" id="pool-Pool-take">
 <h3><span class="kind">fn</span>Pool::take</h3>
 
@@ -302,6 +315,11 @@
 <p>An alias of a type the ward's parts are made of, so a pool can be described without naming where each part lives.</p>
 <pre class="sig">type Bucket</pre>
 </div>
+<div class="entry" id="pool-ErrorClass">
+<h3><span class="kind ty">type</span>ErrorClass</h3>
+<p>An alias of a type the ward's parts are made of, so a pool can be described without naming where each part lives.</p>
+<pre class="sig">type ErrorClass</pre>
+</div>
 <div class="entry" id="pool-Gate">
 <h3><span class="kind ty">type</span>Gate</h3>
 <p>An alias of a type the ward's parts are made of, so a pool can be described without naming where each part lives.</p>
@@ -324,7 +342,7 @@
 
 <footer class="site">
   <div class="wrap foot">
-    <span>moonpool <span data-fill="version">0.4.2</span> · Apache-2.0</span>
+    <span>moonpool <span data-fill="version">0.5.0</span> · Apache-2.0</span>
     <nav aria-label="Elsewhere">
       <a href="https://github.com/moonbitstack/moonpool">GitHub</a>
       <a href="https://mooncakes.io/docs/moonbitstack/moonpool">mooncakes</a>

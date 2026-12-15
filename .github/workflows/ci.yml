@@ -5,19 +5,91 @@ on:
   push:
     branches:
       - master
-  # Twice a month, so a new toolchain or a dependency's release shows up while nothing is pushed.
+      - main
   schedule:
     - cron: "18 2 1,16 * *"
   workflow_dispatch:
 
 jobs:
-  build:
+  gate-fast:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: lint (fmt is clean)
+        run: moon fmt && git diff --exit-code
+
+      - name: interfaces are up to date
+        run: moon info --target all && git diff --exit-code
+
+      - name: moon check
+        run: moon check --target all --deny-warn
+
+      - name: the skills are valid
+        run: |
+          for dir in docs/skills/*/; do
+            case "$dir" in *CHANGE-ME*) continue ;; esac
+            [ -f "$dir/SKILL.md" ] || continue
+            pipx run --spec skills-ref agentskills validate "$dir"
+          done
+
+      - name: the code in the docs compiles
+        run: python3 scripts/check_snippets.py
+
+  test-linux-targets:
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2025]
+        target: [native, wasm, wasm-gc, js]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: moon build (${{ matrix.target }})
+        run: moon build --target ${{ matrix.target }}
+
+      - name: moon test (${{ matrix.target }})
+        run: moon test --target ${{ matrix.target }}
+
+  test-cross-os:
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, windows-2025]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
         with:
@@ -32,7 +104,19 @@ jobs:
       - name: install-windows
         if: ${{ runner.os == 'Windows' }}
         run: |
-          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser; irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+          for ($i = 1; $i -le 3; $i++) {
+            try {
+              if (Test-Path "$env:USERPROFILE\.moon\.install") {
+                Remove-Item -Recurse -Force "$env:USERPROFILE\.moon\.install" -ErrorAction SilentlyContinue
+              }
+              irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+              if (Test-Path "$env:USERPROFILE\.moon\bin\moon.exe") { break }
+            } catch {
+              if ($i -eq 3) { throw }
+              Start-Sleep -Seconds 5
+            }
+          }
           "C:\Users\runneradmin\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
 
       - name: post install
@@ -40,47 +124,33 @@ jobs:
           moon version --all
           moon update
 
-      - name: moon check
-        run: moon check --target all --deny-warn
-
       - name: moon build
         run: moon build --target all
 
       - name: moon test (all backends)
         run: moon test --target all
 
-      - name: examples run
-        if: runner.os == 'Linux'
+  formal-and-difftest:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
         run: |
-          for dir in src/examples/*/; do
-            if grep -q 'kind: "executable"' "$dir/moon.pkg"; then
-              moon run "$dir" --target native > /dev/null
-            fi
-          done
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
 
-      - name: lint (fmt is clean)
+      - name: post install
         run: |
-          moon fmt && git diff --exit-code
+          moon version --all
+          moon update
 
-      - name: the skills are valid
-        if: runner.os == 'Linux'
-        run: |
-          for dir in docs/skills/*/; do
-            case "$dir" in *CHANGE-ME*) continue ;; esac
-            [ -f "$dir/SKILL.md" ] || continue
-            pipx run --spec skills-ref agentskills validate "$dir"
-          done
-
-      # A reader pastes the blocks of the README and the skills into a project, so they have
-      # to compile as written, against this commit's source.
-      - name: the code in the docs compiles
-        if: runner.os == 'Linux'
-        run: python3 scripts/check_snippets.py
-
-      # The differential data is a recording of two mature pools in other languages. Regenerate
-      # it from them here: a tree that no longer holds what they answer fails the step.
       - name: the reference vectors are what the references answered
-        if: runner.os == 'Linux'
         run: |
           python3 -m venv .venv
           .venv/bin/pip install --quiet -r scripts/reference/requirements.txt
@@ -88,6 +158,33 @@ jobs:
           .venv/bin/python scripts/gen_reference_vectors.py
           git diff --exit-code
 
-      - name: interfaces are up to date
+      - name: examples run
         run: |
-          moon info --target all && git diff --exit-code
+          for dir in src/examples/*/; do
+            if grep -q 'kind: "executable"' "$dir/moon.pkg" && ! grep -q 'supported_targets = "js"' "$dir/moon.pkg"; then
+              moon run "$dir" --target native > /dev/null
+            fi
+          done
+
+  bench:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: moon bench
+        run: moon bench --target native

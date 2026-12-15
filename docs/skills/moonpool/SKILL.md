@@ -116,3 +116,22 @@ Use `moonbitstack/moonpool/async` for cooperative `acquire` / `release` / `with_
 - A limiter's lease is settled by `give` and `drop`, and released without a sample by `unmade`: a backend that will not connect belongs to the breaker, and one failure counted twice would shrink the pool twice.
 - A pool is mutable state with no lock. One task owns it; several tasks sharing one put every use of it — `take` and whatever it answers under the same lock — behind `@async.Mutex`.
 - `give` answers `false` for a resource the pool is already holding idle, as well as one it has no room for: one handle sits in one seat, and the caller closes what comes back twice.
+
+## Integrate with moonsync Scope & Clock
+
+`Pool[T]` implements `@moonsync.Closable` for automatic cleanup via `Scope::manage`, and `take_with_clock`/`give_with_clock` accept any `@moonsync.Clock`:
+
+```moonbit
+fn scoped_pool() -> Unit raise {
+  let pool : @moonpool.Pool[Int] = @moonpool.Pool::new()
+  let clk = @moonsync.SimClock::new()
+  match pool.take_with_clock(clk) {
+    Make => {
+      pool.made_with_clock(1, clk)
+      let _ = pool.give_with_clock(1, clk)
+    }
+    _ => ()
+  }
+  @moonsync.run_sync(scope => scope.manage(pool))
+}
+```

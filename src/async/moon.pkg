@@ -2,6 +2,7 @@ import {
   "moonbitstack/moonpool",
   "moonbitstack/moondate",
   "moonbitstack/moonward",
+  "moonbitstack/moonsync" @sync,
   "moonbitlang/async" @masync,
 }
 

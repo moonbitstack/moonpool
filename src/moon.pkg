@@ -8,4 +8,9 @@
 import {
   "moonbitstack/moondate",
   "moonbitstack/moonward",
+  "moonbitstack/moonsync" @sync,
 }
+
+import {
+  "moonbitlang/core/bench",
+} for "test"

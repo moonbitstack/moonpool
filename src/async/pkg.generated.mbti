@@ -5,6 +5,7 @@ import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
   "moonbitstack/moonpool",
+  "moonbitstack/moonsync",
   "moonbitstack/moonward",
 }
 
@@ -34,10 +35,12 @@ pub fn[T] AsyncPool::busy(Self[T]) -> Int32
 pub async fn[T] AsyncPool::close(Self[T]) -> Unit
 pub async fn[T] AsyncPool::discard(Self[T], T) -> Unit
 pub async fn[T] AsyncPool::evict(Self[T]) -> Int32
+pub fn[T, C : @moonsync.Clock] AsyncPool::from_clock(C, async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span) -> Self[T]
 pub fn[T] AsyncPool::idle(Self[T]) -> Int32
 pub fn[T] AsyncPool::is_closed(Self[T]) -> Bool
 pub fn[T] AsyncPool::live(Self[T]) -> Int32
 pub fn[T] AsyncPool::new(async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, now? : () -> Int64, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span) -> Self[T]
+pub fn[T] AsyncPool::pending_waiters(Self[T]) -> Int32
 pub async fn[T] AsyncPool::release(Self[T], T) -> Unit
 pub async fn[T] AsyncPool::release_classified(Self[T], T, @moonward.ErrorClass) -> Unit
 pub async fn[T, R] AsyncPool::with_resource(Self[T], async (T) -> R, roll? : Double, cpu? : Int32) -> R

@@ -107,6 +107,32 @@ pub fn[T] AsyncPool::new(
 }
 
 ///|
+/// Construct an asynchronous resource pool driven by a `@moonsync.Clock`.
+pub fn[T, C : @sync.Clock] AsyncPool::from_clock(
+  clock : C,
+  create : async () -> T,
+  destroy? : async (T) -> Unit,
+  health? : async (T) -> Bool,
+  classify? : (Error) -> @moonward.ErrorClass,
+  limits~ : @moonpool.Limits = @moonpool.limits,
+  ward~ : @moonpool.Ward = @moonpool.ward,
+  sleep? : async (Int64) -> Unit,
+  wait_timeout? : @moondate.Span,
+) -> AsyncPool[T] {
+  AsyncPool::new(
+    create,
+    destroy?,
+    health?,
+    classify?,
+    limits~,
+    ward~,
+    now=() => clock.now_ns(),
+    sleep?,
+    wait_timeout?,
+  )
+}
+
+///|
 pub fn[T] AsyncPool::books(self : AsyncPool[T]) -> @moonpool.Books {
   self.pool.books()
 }
@@ -129,6 +155,17 @@ pub fn[T] AsyncPool::busy(self : AsyncPool[T]) -> Int32 {
 ///|
 pub fn[T] AsyncPool::is_closed(self : AsyncPool[T]) -> Bool {
   self.closed
+}
+
+///|
+pub fn[T] AsyncPool::pending_waiters(self : AsyncPool[T]) -> Int32 {
+  let mut count = 0
+  for w in self.waiters {
+    if !w.cancelled {
+      count += 1
+    }
+  }
+  count
 }
 
 ///|

@@ -4,6 +4,7 @@ package "moonbitstack/moonpool"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
+  "moonbitstack/moonsync",
   "moonbitstack/moonward",
 }
 
@@ -64,17 +65,22 @@ pub fn[T] Pool::busy(Self[T]) -> Int32
 pub fn[T] Pool::close(Self[T]) -> Array[T]
 pub fn[T] Pool::drop(Self[T], T) -> Unit
 pub fn[T] Pool::evict(Self[T], Int64) -> Array[T]
+pub fn[T, C : @moonsync.Clock] Pool::evict_with_clock(Self[T], C) -> Array[T]
 pub fn[T] Pool::give(Self[T], T, Int64) -> Bool
+pub fn[T, C : @moonsync.Clock] Pool::give_with_clock(Self[T], T, C) -> Bool
 pub fn[T] Pool::idle(Self[T]) -> Int32
 pub fn[T] Pool::live(Self[T]) -> Int32
 pub fn[T] Pool::loans(Self[T], Int64) -> Array[Lent[T]]
 pub fn[T] Pool::made(Self[T], T, Int64) -> Unit
+pub fn[T, C : @moonsync.Clock] Pool::made_with_clock(Self[T], T, C) -> Unit
 pub fn[T] Pool::new(limits? : Limits, ward? : Ward) -> Self[T]
 pub fn[T] Pool::refusal(Self[T], Int64) -> Double
 pub fn[T] Pool::release_classified(Self[T], T, Int64, @moonward.ErrorClass) -> Bool
 pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(Self[T], T, Int64, E) -> Bool
 pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32) -> Taken[T]
+pub fn[T, C : @moonsync.Clock] Pool::take_with_clock(Self[T], C, roll? : Double, cpu? : Int32) -> Taken[T]
 pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -> Unit
+pub impl[T] @moonsync.Closable for Pool[T]
 
 pub struct RoundRobin {
   // private fields

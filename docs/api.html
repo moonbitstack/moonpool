@@ -61,16 +61,20 @@
 <li><a href="#pool-Pool-close">close</a></li>
 <li><a href="#pool-Pool-drop">drop</a></li>
 <li><a href="#pool-Pool-evict">evict</a></li>
+<li><a href="#pool-Pool-evict_with_clock">evict_with_clock</a></li>
 <li><a href="#pool-Pool-give">give</a></li>
+<li><a href="#pool-Pool-give_with_clock">give_with_clock</a></li>
 <li><a href="#pool-Pool-idle">idle</a></li>
 <li><a href="#pool-Pool-live">live</a></li>
 <li><a href="#pool-Pool-loans">loans</a></li>
 <li><a href="#pool-Pool-made">made</a></li>
+<li><a href="#pool-Pool-made_with_clock">made_with_clock</a></li>
 <li><a href="#pool-Pool-new">new</a></li>
 <li><a href="#pool-Pool-refusal">refusal</a></li>
 <li><a href="#pool-Pool-release_classified">release_classified</a></li>
 <li><a href="#pool-Pool-release_error">release_error</a></li>
 <li><a href="#pool-Pool-take">take</a></li>
+<li><a href="#pool-Pool-take_with_clock">take_with_clock</a></li>
 <li><a href="#pool-Pool-unmade">unmade</a></li>
 </ol></li>
 <li><a href="#pool-RoundRobin">RoundRobin</a><ol class="sub">
@@ -108,7 +112,7 @@
         Every public type, method and value of the package. A signature is what the compiler
         reports, and the note under it is the one written beside the code.
       </p>
-      <p class="tiny dim" style="margin-top:0.7rem">1 package · 41 public items</p>
+      <p class="tiny dim" style="margin-top:0.7rem">1 package · 45 public items</p>
     </header>
 
     <div class="api-filter">
@@ -194,10 +198,20 @@
 
 <pre class="sig">pub fn[T] Pool::evict(Self[T], Int64) -&gt; Array[T]</pre>
 </div>
+<div class="entry" id="pool-Pool-evict_with_clock">
+<h3><span class="kind">fn</span>Pool::evict_with_clock</h3>
+
+<pre class="sig">pub fn[T, C : @moonsync.Clock] Pool::evict_with_clock(Self[T], C) -&gt; Array[T]</pre>
+</div>
 <div class="entry" id="pool-Pool-give">
 <h3><span class="kind">fn</span>Pool::give</h3>
 
 <pre class="sig">pub fn[T] Pool::give(Self[T], T, Int64) -&gt; Bool</pre>
+</div>
+<div class="entry" id="pool-Pool-give_with_clock">
+<h3><span class="kind">fn</span>Pool::give_with_clock</h3>
+
+<pre class="sig">pub fn[T, C : @moonsync.Clock] Pool::give_with_clock(Self[T], T, C) -&gt; Bool</pre>
 </div>
 <div class="entry" id="pool-Pool-idle">
 <h3><span class="kind">fn</span>Pool::idle</h3>
@@ -218,6 +232,11 @@
 <h3><span class="kind">fn</span>Pool::made</h3>
 
 <pre class="sig">pub fn[T] Pool::made(Self[T], T, Int64) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-Pool-made_with_clock">
+<h3><span class="kind">fn</span>Pool::made_with_clock</h3>
+
+<pre class="sig">pub fn[T, C : @moonsync.Clock] Pool::made_with_clock(Self[T], T, C) -&gt; Unit</pre>
 </div>
 <div class="entry" id="pool-Pool-new">
 <h3><span class="kind">fn</span>Pool::new</h3>
@@ -243,6 +262,11 @@
 <h3><span class="kind">fn</span>Pool::take</h3>
 
 <pre class="sig">pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32) -&gt; Taken[T]</pre>
+</div>
+<div class="entry" id="pool-Pool-take_with_clock">
+<h3><span class="kind">fn</span>Pool::take_with_clock</h3>
+
+<pre class="sig">pub fn[T, C : @moonsync.Clock] Pool::take_with_clock(Self[T], C, roll? : Double, cpu? : Int32) -&gt; Taken[T]</pre>
 </div>
 <div class="entry" id="pool-Pool-unmade">
 <h3><span class="kind">fn</span>Pool::unmade</h3>
@@ -342,7 +366,7 @@
 
 <footer class="site">
   <div class="wrap foot">
-    <span>moonpool <span data-fill="version">0.5.0</span> · Apache-2.0</span>
+    <span>moonpool <span data-fill="version">0.5.1</span> · Apache-2.0</span>
     <nav aria-label="Elsewhere">
       <a href="https://github.com/moonbitstack/moonpool">GitHub</a>
       <a href="https://mooncakes.io/docs/moonbitstack/moonpool">mooncakes</a>

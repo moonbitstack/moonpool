@@ -4,6 +4,7 @@ package "moonbitstack/moonpool"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
   "moonbitstack/moonsync",
   "moonbitstack/moonward",
 }
@@ -57,6 +58,8 @@ pub(all) struct Limits {
 pub fn Limits::equal(Self, Self) -> Bool
 pub fn Limits::new(size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span) -> Self
 pub fn Limits::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Limits::to_repr(Self) -> @debug.Repr
 
 type Pool[T]
@@ -77,9 +80,12 @@ pub fn[T] Pool::new(limits? : Limits, ward? : Ward) -> Self[T]
 pub fn[T] Pool::refusal(Self[T], Int64) -> Double
 pub fn[T] Pool::release_classified(Self[T], T, Int64, @moonward.ErrorClass) -> Bool
 pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(Self[T], T, Int64, E) -> Bool
-pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32) -> Taken[T]
+#callsite(autofill(loc))
+pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -> Taken[T]
 pub fn[T, C : @moonsync.Clock] Pool::take_with_clock(Self[T], C, roll? : Double, cpu? : Int32) -> Taken[T]
 pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -> Unit
+#callsite(autofill(loc))
+pub fn[T, R] Pool::with_lease(Self[T], Int64, () -> T raise, (T) -> R raise, on_stale? : (T) -> Unit, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -> R? raise
 pub impl[T] @moonsync.Closable for Pool[T]
 
 pub struct RoundRobin {
@@ -105,6 +111,8 @@ pub(all) struct Ward {
   limiter : @moonward.Limiter?
 }
 pub fn Ward::new(breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backoff? : @moonward.Backoff, shedder? : @moonward.Shedder, limiter? : @moonward.Limiter) -> Self
+#callsite(autofill(loc))
+pub fn Ward::resolve(config? : Self, breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backoff? : @moonward.Backoff, shedder? : @moonward.Shedder, limiter? : @moonward.Limiter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
 pub struct Weighted {
   // private fields

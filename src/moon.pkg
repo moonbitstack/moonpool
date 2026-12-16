@@ -7,6 +7,7 @@
 // and a shedder that stops lending when the process is overloaded.
 import {
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
   "moonbitstack/moonward",
   "moonbitstack/moonsync" @sync,
 }

@@ -169,12 +169,15 @@ pub fn[T] Pool::loans(self : Pool[T], now : Int64) -> Array[Lent[T]] {
 /// of the count; the caller closes it and takes again. Handing it back rather than
 /// dropping it is the point — a pool that discarded it silently would leak whatever
 /// it holds whenever the eviction timer had not run first.
+#callsite(autofill(loc))
 pub fn[T] Pool::take(
   self : Pool[T],
   now : Int64,
   roll~ : Double = 0.5,
   cpu~ : Int32 = 0,
+  loc~ : SourceLoc,
 ) -> Taken[T] {
+  ignore(loc)
   if self.free.last() is Some(rested) &&
     self.expired(rested.born, rested.rested, now) {
     self.free.pop() |> ignore
@@ -512,4 +515,37 @@ fn[T] Pool::expired(
     return true
   }
   false
+}
+
+///|
+/// Acquire or make a resource from `self`, execute `f`, and automatically
+/// return the resource via `give` in `defer` even if `f` raises.
+#callsite(autofill(loc))
+pub fn[T, R] Pool::with_lease(
+  self : Pool[T],
+  now : Int64,
+  make : () -> T raise,
+  f : (T) -> R raise,
+  on_stale~ : (T) -> Unit = fn(_) { () },
+  roll~ : Double = 0.5,
+  cpu~ : Int32 = 0,
+  loc~ : SourceLoc,
+) -> R? raise {
+  ignore(loc)
+  let mut item : T? = None
+  while item is None {
+    match self.take(now, roll~, cpu~) {
+      Ready(x) => item = Some(x)
+      Stale(old) => on_stale(old)
+      Make => {
+        let x = make()
+        self.made(x, now)
+        item = Some(x)
+      }
+      Wait | Later(_) | Shed => return None
+    }
+  }
+  let x = item.unwrap()
+  defer ignore(self.give(x, now))
+  Some(f(x))
 }

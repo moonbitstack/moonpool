@@ -52,3 +52,55 @@ pub fn Limits::new(
 ) -> Limits {
   { size, idle, keep, life, }
 }
+
+///|
+/// Resolve a base `Limits` config against flat overrides using `@moonknob` precedence.
+#callsite(autofill(loc))
+pub fn Limits::resolve(
+  config~ : Limits = limits,
+  size? : Int32,
+  idle? : Int32,
+  keep? : @moondate.Span,
+  life? : @moondate.Span,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Limits] = Ignore,
+  loc~ : SourceLoc,
+) -> Limits {
+  let names : Array[String] = []
+  let pick = fn(name : String, over : Bool) -> Bool {
+    if over {
+      names.push(name)
+      match wins {
+        Extra => true
+        Base => false
+      }
+    } else {
+      false
+    }
+  }
+  let merged : Limits = {
+    size: match size {
+      Some(v) if pick("size", true) => v
+      _ => config.size
+    },
+    idle: match idle {
+      Some(v) if pick("idle", true) => v
+      _ => config.idle
+    },
+    keep: match keep {
+      Some(v) if pick("keep", true) => v
+      _ => config.keep
+    },
+    life: match life {
+      Some(v) if pick("life", true) => v
+      _ => config.life
+    },
+  }
+  clash.settle(
+    config,
+    merged,
+    names,
+    "Limits::resolve: config and arguments",
+    loc~,
+  )
+}

@@ -54,6 +54,7 @@
 </ol></li>
 <li><a href="#pool-Limits">Limits</a><ol class="sub">
 <li><a href="#pool-Limits-new">new</a></li>
+<li><a href="#pool-Limits-resolve">resolve</a></li>
 </ol></li>
 <li><a href="#pool-Pool">Pool</a><ol class="sub">
 <li><a href="#pool-Pool-books">books</a></li>
@@ -76,6 +77,7 @@
 <li><a href="#pool-Pool-take">take</a></li>
 <li><a href="#pool-Pool-take_with_clock">take_with_clock</a></li>
 <li><a href="#pool-Pool-unmade">unmade</a></li>
+<li><a href="#pool-Pool-with_lease">with_lease</a></li>
 </ol></li>
 <li><a href="#pool-RoundRobin">RoundRobin</a><ol class="sub">
 <li><a href="#pool-RoundRobin-new">new</a></li>
@@ -85,6 +87,7 @@
 </ol></li>
 <li><a href="#pool-Ward">Ward</a><ol class="sub">
 <li><a href="#pool-Ward-new">new</a></li>
+<li><a href="#pool-Ward-resolve">resolve</a></li>
 </ol></li>
 <li><a href="#pool-Weighted">Weighted</a><ol class="sub">
 <li><a href="#pool-Weighted-new">new</a></li>
@@ -112,7 +115,7 @@
         Every public type, method and value of the package. A signature is what the compiler
         reports, and the note under it is the one written beside the code.
       </p>
-      <p class="tiny dim" style="margin-top:0.7rem">1 package · 45 public items</p>
+      <p class="tiny dim" style="margin-top:0.7rem">1 package · 48 public items</p>
     </header>
 
     <div class="api-filter">
@@ -167,6 +170,11 @@
 <h3><span class="kind">fn</span>Limits::new</h3>
 <p>Limits by name, every knob with the preset's value.</p>
 <pre class="sig">pub fn Limits::new(size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-Limits-resolve">
+<h3><span class="kind">fn</span>Limits::resolve</h3>
+<p>Resolve a base <code>Limits</code> config against flat overrides using <code>@moonknob</code> precedence.</p>
+<pre class="sig">pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
 </div>
 <div class="entry" id="pool-Pool">
 <h3><span class="kind er">opaque</span>Pool</h3>
@@ -261,7 +269,7 @@
 <div class="entry" id="pool-Pool-take">
 <h3><span class="kind">fn</span>Pool::take</h3>
 
-<pre class="sig">pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32) -&gt; Taken[T]</pre>
+<pre class="sig">pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -&gt; Taken[T]</pre>
 </div>
 <div class="entry" id="pool-Pool-take_with_clock">
 <h3><span class="kind">fn</span>Pool::take_with_clock</h3>
@@ -272,6 +280,11 @@
 <h3><span class="kind">fn</span>Pool::unmade</h3>
 
 <pre class="sig">pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-Pool-with_lease">
+<h3><span class="kind">fn</span>Pool::with_lease</h3>
+
+<pre class="sig">pub fn[T, R] Pool::with_lease(Self[T], Int64, () -&gt; T raise, (T) -&gt; R raise, on_stale? : (T) -&gt; Unit, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -&gt; R? raise</pre>
 </div>
 <div class="entry" id="pool-RoundRobin">
 <h3><span class="kind ty">struct</span>RoundRobin</h3>
@@ -305,6 +318,11 @@
 <h3><span class="kind">fn</span>Ward::new</h3>
 
 <pre class="sig">pub fn Ward::new(breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backoff? : @moonward.Backoff, shedder? : @moonward.Shedder, limiter? : @moonward.Limiter) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-Ward-resolve">
+<h3><span class="kind">fn</span>Ward::resolve</h3>
+<p>Resolve a base <code>Ward</code> config against flat overrides using <code>@moonknob</code> precedence.</p>
+<pre class="sig">pub fn Ward::resolve(config? : Self, breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backoff? : @moonward.Backoff, shedder? : @moonward.Shedder, limiter? : @moonward.Limiter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
 </div>
 <div class="entry" id="pool-Weighted">
 <h3><span class="kind ty">struct</span>Weighted</h3>
@@ -366,7 +384,7 @@
 
 <footer class="site">
   <div class="wrap foot">
-    <span>moonpool <span data-fill="version">0.5.2</span> · Apache-2.0</span>
+    <span>moonpool <span data-fill="version">0.5.3</span> · Apache-2.0</span>
     <nav aria-label="Elsewhere">
       <a href="https://github.com/moonbitstack/moonpool">GitHub</a>
       <a href="https://mooncakes.io/docs/moonbitstack/moonpool">mooncakes</a>

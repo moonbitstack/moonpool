@@ -175,6 +175,10 @@ The same engine, compiled to JavaScript, runs the
 [simulator](https://moonbitstack.github.io/moonpool/sim.html) — the chart, the boards and the
 refusal line are the pool's own answers, not a mock.
 
+## Conformance
+
+Pool counter invariants (`live == idle + busy`, bounded capacity) are formally proved with `moon prove src/laws` in the `conformance` CI job, and behavior is differentially verified against Python/Node reference pools (`scripts/gen_reference_vectors.py`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpool"
 
-version = "0.5.3"
+version = "0.5.4"
 
 readme = "README.md"
 
@@ -38,7 +38,7 @@ import {
   "moonbitstack/moondate@0.2.3",
   "moonbitstack/moonknob@0.3.1",
   "moonbitstack/moonward@0.3.6",
-  "moonbitstack/moonsync@0.2.0",
+  "moonbitstack/moonsync@0.2.1",
   "moonbitlang/async@0.22.11",
 }
 

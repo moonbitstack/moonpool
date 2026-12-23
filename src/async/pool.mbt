@@ -46,17 +46,17 @@ priv struct Waiter {
 ///
 /// Manages creation, optional health checks, FIFO waiter wakeups on release or
 /// discard, and automatic `Broken` eviction via `@moonward.ErrorClass`.
-pub struct AsyncPool[T] {
-  priv pool : @moonpool.Pool[T]
-  priv create : async () -> T
-  priv destroy : (async (T) -> Unit)?
-  priv health : (async (T) -> Bool)?
-  priv classify : (Error) -> @moonward.ErrorClass
-  priv now : () -> Int64
-  priv sleep : async (Int64) -> Unit
-  priv wait_timeout : @moondate.Span?
-  priv waiters : Array[Waiter]
-  priv mut closed : Bool
+struct AsyncPool[T] {
+  pool : @moonpool.Pool[T]
+  create : async () -> T
+  destroy : (async (T) -> Unit)?
+  health : (async (T) -> Bool)?
+  classify : (Error) -> @moonward.ErrorClass
+  now : () -> Int64
+  sleep : async (Int64) -> Unit
+  wait_timeout : @moondate.Span?
+  waiters : Array[Waiter]
+  mut closed : Bool
 }
 
 ///|

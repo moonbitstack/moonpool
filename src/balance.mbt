@@ -55,8 +55,8 @@ fn slot(draw : Double, count : Int32) -> Int32 {
 
 ///|
 /// Takes turns. It holds only a cursor, so it costs nothing to keep one per client.
-pub struct RoundRobin {
-  priv mut cursor : Int32
+struct RoundRobin {
+  mut cursor : Int32
 }
 
 ///|
@@ -84,8 +84,8 @@ pub fn RoundRobin::pick(self : RoundRobin, count : Int32) -> Int32 {
 ///
 /// Credit is kept by name, so the list can change order between picks. A target that leaves
 /// loses its credit, which was earned under weights that may no longer hold.
-pub struct Weighted {
-  priv scores : Map[String, Int32]
+struct Weighted {
+  scores : Map[String, Int32]
 }
 
 ///|

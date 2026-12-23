@@ -177,7 +177,7 @@
 <pre class="sig">pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
 </div>
 <div class="entry" id="pool-Pool">
-<h3><span class="kind er">opaque</span>Pool</h3>
+<h3><span class="kind ty">type</span>Pool</h3>
 <p>The bookkeeping of holding a limited number of things. It does not open, close, or wait — a caller with a runtime does all three. What it knows is how many are live, which are idle, which are lent and since when each was made, and which have sat or lived long enough to be let go. Time is passed in as whatever the caller's clock reads, in nanoseconds; the value's origin does not matter because only differences are used. That is what makes a test drive a pool through an hour in three lines. A lent resource is recognised on its way back by identity, which is what every connection handle has. That is how its birth survives the loan: a pool that stamped a returned resource as new would never retire one by age, however old.</p>
 <pre class="sig">type Pool[T]</pre>
 </div>
@@ -287,10 +287,9 @@
 <pre class="sig">pub fn[T, R] Pool::with_lease(Self[T], Int64, () -&gt; T raise, (T) -&gt; R raise, on_stale? : (T) -&gt; Unit, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -&gt; R? raise</pre>
 </div>
 <div class="entry" id="pool-RoundRobin">
-<h3><span class="kind ty">struct</span>RoundRobin</h3>
+<h3><span class="kind ty">type</span>RoundRobin</h3>
 <p>Takes turns. It holds only a cursor, so it costs nothing to keep one per client.</p>
-<pre class="sig">pub struct RoundRobin {</pre>
-<ul class="variants"><li>// private fields</li></ul>
+<pre class="sig">type RoundRobin</pre>
 </div>
 <div class="entry" id="pool-RoundRobin-new">
 <h3><span class="kind">fn</span>RoundRobin::new</h3>
@@ -325,10 +324,9 @@
 <pre class="sig">pub fn Ward::resolve(config? : Self, breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backoff? : @moonward.Backoff, shedder? : @moonward.Shedder, limiter? : @moonward.Limiter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
 </div>
 <div class="entry" id="pool-Weighted">
-<h3><span class="kind ty">struct</span>Weighted</h3>
+<h3><span class="kind ty">type</span>Weighted</h3>
 <p>Smooth weighted round-robin, nginx's: every pick credits each target with its weight, serves the one with the most credit, and charges it the total. Over a cycle each target gets its share, and the turns interleave: a weight of 5 is not five requests back to back. Credit is kept by name, so the list can change order between picks. A target that leaves loses its credit, which was earned under weights that may no longer hold.</p>
-<pre class="sig">pub struct Weighted {</pre>
-<ul class="variants"><li>// private fields</li></ul>
+<pre class="sig">type Weighted</pre>
 </div>
 <div class="entry" id="pool-Weighted-new">
 <h3><span class="kind">fn</span>Weighted::new</h3>
@@ -384,7 +382,7 @@
 
 <footer class="site">
   <div class="wrap foot">
-    <span>moonpool <span data-fill="version">0.5.4</span> · Apache-2.0</span>
+    <span>moonpool <span data-fill="version">0.6.0</span> · Apache-2.0</span>
     <nav aria-label="Elsewhere">
       <a href="https://github.com/moonbitstack/moonpool">GitHub</a>
       <a href="https://mooncakes.io/docs/moonbitstack/moonpool">mooncakes</a>

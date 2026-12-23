@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpool"
 
-version = "0.5.4"
+version = "0.6.0"
 
 readme = "README.md"
 
@@ -29,16 +29,18 @@ keywords = [
   "adaptive-concurrency",
   "concurrency-limit",
   "reproducible",
-  "moonbit",
+  "deadpool",
+  "bb8",
+  "hikaricp",
 ]
 
 description = "Resource pools, backoff retries and flow control for MoonBit."
 
 import {
-  "moonbitstack/moondate@0.2.3",
-  "moonbitstack/moonknob@0.3.1",
-  "moonbitstack/moonward@0.3.6",
-  "moonbitstack/moonsync@0.2.1",
+  "moonbitstack/moondate@0.3.0",
+  "moonbitstack/moonknob@0.4.0",
+  "moonbitstack/moonward@0.4.0",
+  "moonbitstack/moonsync@0.3.0",
   "moonbitlang/async@0.22.11",
 }
 

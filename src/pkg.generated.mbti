@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonpool"
 
 import {
@@ -88,9 +88,7 @@ pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -> Unit
 pub fn[T, R] Pool::with_lease(Self[T], Int64, () -> T raise, (T) -> R raise, on_stale? : (T) -> Unit, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -> R? raise
 pub impl[T] @moonsync.Closable for Pool[T]
 
-pub struct RoundRobin {
-  // private fields
-}
+type RoundRobin
 pub fn RoundRobin::new() -> Self
 pub fn RoundRobin::pick(Self, Int32) -> Int32
 
@@ -114,9 +112,7 @@ pub fn Ward::new(breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backo
 #callsite(autofill(loc))
 pub fn Ward::resolve(config? : Self, breaker? : @moonward.Breaker, bucket? : @moonward.Bucket, backoff? : @moonward.Backoff, shedder? : @moonward.Shedder, limiter? : @moonward.Limiter, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 
-pub struct Weighted {
-  // private fields
-}
+type Weighted
 pub fn Weighted::new() -> Self
 pub fn Weighted::pick(Self, ArrayView[(String, Int32)]) -> Int32
 

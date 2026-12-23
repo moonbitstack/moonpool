@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonpool/async"
 
 import {
@@ -26,9 +26,7 @@ pub impl Show for PoolError
 pub impl @moonward.ErrorClassified for PoolError
 
 // Types and methods
-pub struct AsyncPool[T] {
-  // private fields
-}
+type AsyncPool[T]
 pub async fn[T] AsyncPool::acquire(Self[T], roll? : Double, cpu? : Int32) -> T
 pub fn[T] AsyncPool::books(Self[T]) -> @moonpool.Books
 pub fn[T] AsyncPool::busy(Self[T]) -> Int32

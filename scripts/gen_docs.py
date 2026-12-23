@@ -84,7 +84,7 @@ def items_of(folder):
             else:
                 block["variants"].append(line.strip())
             continue
-        m = re.match(r"pub(?:\((?:all|open)\))?\s+(enum|struct|suberror)\s+(\w+)", line)
+        m = re.match(r"(?:pub(?:\((?:all|open)\))?\s+)?(enum|struct|suberror|type)\s+(\w+)", line)
         if m:
             block = {
                 "kind": m.group(1),
@@ -217,7 +217,7 @@ def render():
     entries = [
         i for i in items if i["kind"] != "impl" and not TRAIT_METHODS.search(i["sig"])
     ]
-    types = [i for i in entries if i["kind"] in ("enum", "struct", "suberror", "opaque")]
+    types = [i for i in entries if i["kind"] in ("enum", "struct", "suberror", "opaque", "type")]
     values = sorted([i for i in entries if i["kind"] == "let"], key=lambda x: x["name"])
     fns = sorted([i for i in entries if i["kind"] == "fn"], key=lambda x: x["name"])
     aliases = sorted([i for i in entries if i["kind"] == "alias"], key=lambda x: x["name"])
@@ -269,7 +269,7 @@ def render():
     for t in types:
         body.append(f'<div class="entry" id="{anchor(t["name"])}">')
         badge = "error" if t["kind"] == "suberror" else t["kind"]
-        cls = "kind" + (" ty" if t["kind"] in ("enum", "struct") else " er")
+        cls = "kind" + (" ty" if t["kind"] in ("enum", "struct", "type", "opaque") else " er")
         body.append(f'<h3><span class="{cls}">{badge}</span>{t["name"]}</h3>')
         body.append(prose(docs.get(t["name"], "")))
         if t.get("variants"):

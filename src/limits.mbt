@@ -13,8 +13,10 @@
 pub(all) struct Limits {
   size : Int32
   idle : Int32
+  min_idle : Int32
   keep : @moondate.Span
   life : @moondate.Span
+  life_jitter : Double
 }
 
 ///|
@@ -38,8 +40,10 @@ pub let forever : @moondate.Span = @moondate.Span::new()
 pub let limits : Limits = {
   size: 10,
   idle: 10,
+  min_idle: 0,
   keep: @moondate.Span::new(minutes=30L),
   life: forever,
+  life_jitter: 0.0,
 }
 
 ///|
@@ -47,10 +51,41 @@ pub let limits : Limits = {
 pub fn Limits::new(
   size~ : Int32 = limits.size,
   idle~ : Int32 = limits.idle,
+  min_idle~ : Int32 = limits.min_idle,
   keep~ : @moondate.Span = limits.keep,
   life~ : @moondate.Span = limits.life,
+  life_jitter~ : Double = limits.life_jitter,
 ) -> Limits {
-  { size, idle, keep, life, }
+  { size, idle, min_idle, keep, life, life_jitter, }
+}
+
+///|
+/// Compute a resource's lifetime in nanoseconds with negative jitter applied.
+///
+/// Returns `0L` when `life` is zero or negative (no maximum age). Otherwise
+/// returns a value in `[life * (1 - jitter), life]` (clamped to at least `1L`).
+pub fn Limits::effective_life(self : Limits, roll : Double) -> Int64 {
+  if self.life.nanos <= 0L {
+    return 0L
+  }
+  let jitter = if self.life_jitter < 0.0 {
+    0.0
+  } else if self.life_jitter > 1.0 {
+    1.0
+  } else {
+    self.life_jitter
+  }
+  if jitter == 0.0 {
+    return self.life.nanos
+  }
+  let r = if roll < 0.0 { 0.0 } else if roll > 1.0 { 1.0 } else { roll }
+  let scale = 1.0 - jitter * (1.0 - r)
+  let ns = (self.life.nanos.to_double() * scale).to_int64()
+  if ns < 1L {
+    1L
+  } else {
+    ns
+  }
 }
 
 ///|
@@ -60,8 +95,10 @@ pub fn Limits::resolve(
   config~ : Limits = limits,
   size? : Int32,
   idle? : Int32,
+  min_idle? : Int32,
   keep? : @moondate.Span,
   life? : @moondate.Span,
+  life_jitter? : Double,
   wins~ : @moonknob.Wins = Extra,
   clash~ : @moonknob.OnClash[Limits] = Ignore,
   loc~ : SourceLoc,
@@ -87,6 +124,10 @@ pub fn Limits::resolve(
       Some(v) if pick("idle", true) => v
       _ => config.idle
     },
+    min_idle: match min_idle {
+      Some(v) if pick("min_idle", true) => v
+      _ => config.min_idle
+    },
     keep: match keep {
       Some(v) if pick("keep", true) => v
       _ => config.keep
@@ -94,6 +135,10 @@ pub fn Limits::resolve(
     life: match life {
       Some(v) if pick("life", true) => v
       _ => config.life
+    },
+    life_jitter: match life_jitter {
+      Some(v) if pick("life_jitter", true) => v
+      _ => config.life_jitter
     },
   }
   clash.settle(

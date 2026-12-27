@@ -4,12 +4,16 @@ package "moonbitstack/moonpool/async"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
   "moonbitstack/moonpool",
   "moonbitstack/moonsync",
   "moonbitstack/moonward",
 }
 
 // Values
+pub let async_pool_config : AsyncPoolConfig
+
+pub let maintain_config : MaintainConfig
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -31,17 +35,84 @@ pub async fn[T] AsyncPool::acquire(Self[T], roll? : Double, cpu? : Int32) -> T
 pub fn[T] AsyncPool::books(Self[T]) -> @moonpool.Books
 pub fn[T] AsyncPool::busy(Self[T]) -> Int32
 pub async fn[T] AsyncPool::close(Self[T]) -> Unit
+pub fn[T] AsyncPool::deficit(Self[T]) -> Int32
 pub async fn[T] AsyncPool::discard(Self[T], T) -> Unit
 pub async fn[T] AsyncPool::evict(Self[T]) -> Int32
-pub fn[T, C : @moonsync.Clock] AsyncPool::from_clock(C, async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span) -> Self[T]
+pub fn[T, C : @moonsync.Clock] AsyncPool::from_clock(C, async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, recycle? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span, max_waiters? : Int32, fairness? : QueueFairness) -> Self[T]
+pub fn[T] AsyncPool::from_config(AsyncPoolConfig, async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, recycle? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, now? : () -> Int64, sleep? : async (Int64) -> Unit) -> Self[T]
+pub fn[T : @moonpool.Lifecycle] AsyncPool::from_lifecycle(config? : AsyncPoolConfig, classify? : (Error) -> @moonward.ErrorClass, now? : () -> Int64, sleep? : async (Int64) -> Unit) -> Self[T]
 pub fn[T] AsyncPool::idle(Self[T]) -> Int32
 pub fn[T] AsyncPool::is_closed(Self[T]) -> Bool
 pub fn[T] AsyncPool::live(Self[T]) -> Int32
-pub fn[T] AsyncPool::new(async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, now? : () -> Int64, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span) -> Self[T]
+pub fn[T] AsyncPool::new(async () -> T, destroy? : async (T) -> Unit, health? : async (T) -> Bool, recycle? : async (T) -> Bool, classify? : (Error) -> @moonward.ErrorClass, limits? : @moonpool.Limits, ward? : @moonpool.Ward, now? : () -> Int64, sleep? : async (Int64) -> Unit, wait_timeout? : @moondate.Span, max_waiters? : Int32, fairness? : QueueFairness) -> Self[T]
 pub fn[T] AsyncPool::pending_waiters(Self[T]) -> Int32
 pub async fn[T] AsyncPool::release(Self[T], T) -> Unit
 pub async fn[T] AsyncPool::release_classified(Self[T], T, @moonward.ErrorClass) -> Unit
 pub async fn[T, R] AsyncPool::with_resource(Self[T], async (T) -> R, roll? : Double, cpu? : Int32) -> R
+pub impl[T] @moonsync.AsyncClosable for AsyncPool[T]
+
+pub(all) struct AsyncPoolConfig {
+  limits : @moonpool.Limits
+  ward : @moonpool.Ward
+  wait_timeout : @moondate.Span?
+  max_waiters : Int32
+  fairness : QueueFairness
+}
+pub fn AsyncPoolConfig::new(limits? : @moonpool.Limits, ward? : @moonpool.Ward, wait_timeout? : @moondate.Span, max_waiters? : Int32, fairness? : QueueFairness) -> Self
+#callsite(autofill(loc))
+pub fn AsyncPoolConfig::resolve(config? : Self, limits? : @moonpool.Limits, ward? : @moonpool.Ward, wait_timeout? : @moondate.Span, max_waiters? : Int32, fairness? : QueueFairness, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+
+type ClusterPool[K, T]
+pub async fn[K, T] ClusterPool::acquire(Self[K, T], roll? : Double, cpu? : Int32) -> (Int32, T)
+pub async fn[K, T] ClusterPool::acquire_by_key(Self[K, T], K, roll? : Double, cpu? : Int32) -> (Int32, T)
+pub async fn[K, T] ClusterPool::close(Self[K, T]) -> Unit
+pub fn[K, T] ClusterPool::is_ejected(Self[K, T], Int32) -> Bool
+pub fn[K, T] ClusterPool::new(Array[AsyncPool[T]], &@moonpool.Balancer, hash_key? : (K) -> UInt64, outlier? : @moonpool.OutlierDetector, outlier_config? : @moonpool.OutlierConfig, max_retries? : Int32, now? : () -> Int64) -> Self[K, T]
+pub fn[K, T] ClusterPool::outlier(Self[K, T]) -> @moonpool.OutlierDetector
+pub fn[K, T] ClusterPool::pool_at(Self[K, T], Int32) -> AsyncPool[T]?
+pub fn[K, T] ClusterPool::pool_count(Self[K, T]) -> Int32
+pub async fn[K, T, R] ClusterPool::with_key(Self[K, T], K, async (T) -> R, roll? : Double, cpu? : Int32) -> R
+pub async fn[K, T, R] ClusterPool::with_resource(Self[K, T], async (T) -> R, roll? : Double, cpu? : Int32) -> R
+pub impl[K, T] @moonsync.AsyncClosable for ClusterPool[K, T]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MaintainConfig {
+  interval : @moondate.Span
+  jitter : Double
+  test_while_idle : Bool
+  warmup_batch : Int32
+}
+pub fn MaintainConfig::equal(Self, Self) -> Bool
+pub fn MaintainConfig::new(interval? : @moondate.Span, jitter? : Double, test_while_idle? : Bool, warmup_batch? : Int32) -> Self
+pub fn MaintainConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn MaintainConfig::resolve(config? : Self, interval? : @moondate.Span, jitter? : Double, test_while_idle? : Bool, warmup_batch? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn MaintainConfig::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MaintainReport {
+  evicted : Int32
+  probed : Int32
+  dropped : Int32
+  warmed : Int32
+}
+pub fn MaintainReport::equal(Self, Self) -> Bool
+pub fn MaintainReport::not_equal(Self, Self) -> Bool
+pub fn MaintainReport::to_repr(Self) -> @debug.Repr
+
+type PoolMaintainer[T]
+pub fn[T] PoolMaintainer::new(AsyncPool[T], config? : MaintainConfig) -> Self[T]
+pub async fn[T] PoolMaintainer::run(Self[T], () -> Bool, sleep? : async (Int64) -> Unit, roll? : () -> Double) -> Unit
+pub async fn[T] PoolMaintainer::tick(Self[T], roll? : Double) -> MaintainReport
+
+#derive(Eq, @debug.Debug)
+pub(all) enum QueueFairness {
+  Fifo
+  Lifo
+}
+pub fn QueueFairness::equal(Self, Self) -> Bool
+pub fn QueueFairness::not_equal(Self, Self) -> Bool
+pub fn QueueFairness::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

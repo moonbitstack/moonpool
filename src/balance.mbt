@@ -129,3 +129,38 @@ pub fn Weighted::pick(
   }
   best
 }
+
+///|
+pub impl Balancer for RoundRobin with fn pick_node(
+  self,
+  count : Int32,
+  key~ : UInt64,
+  now~ : Int64,
+  roll~ : Double,
+) -> Int32 {
+  ignore(key)
+  ignore(now)
+  ignore(roll)
+  self.pick(count)
+}
+
+///|
+pub impl Balancer for Weighted with fn pick_node(
+  self,
+  count : Int32,
+  key~ : UInt64,
+  now~ : Int64,
+  roll~ : Double,
+) -> Int32 {
+  ignore(key)
+  ignore(now)
+  ignore(roll)
+  if count <= 0 {
+    return -1
+  }
+  let targets : Array[(String, Int32)] = []
+  for i = 0; i < count; i = i + 1 {
+    targets.push((i.to_string(), 1))
+  }
+  self.pick(targets)
+}

@@ -12,9 +12,15 @@ import {
 // Values
 pub let backoff : @moonward.Backoff
 
+pub let ewma_config : EwmaConfig
+
 pub let forever : @moondate.Span
 
+pub fn jump_hash(UInt64, Int32) -> Int32
+
 pub let limits : Limits
+
+pub let outlier_config : OutlierConfig
 
 pub fn[T] pick(ArrayView[Pool[T]], Int64, first~ : Double, second~ : Double) -> Int32
 
@@ -41,6 +47,19 @@ pub fn Books::equal(Self, Self) -> Bool
 pub fn Books::not_equal(Self, Self) -> Bool
 pub fn Books::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
+pub(all) struct EwmaConfig {
+  decay : @moondate.Span
+  penalty : @moondate.Span
+  default_rtt : @moondate.Span
+}
+pub fn EwmaConfig::equal(Self, Self) -> Bool
+pub fn EwmaConfig::new(decay? : @moondate.Span, penalty? : @moondate.Span, default_rtt? : @moondate.Span) -> Self
+pub fn EwmaConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn EwmaConfig::resolve(config? : Self, decay? : @moondate.Span, penalty? : @moondate.Span, default_rtt? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn EwmaConfig::to_repr(Self) -> @debug.Repr
+
 #derive(@debug.Debug)
 pub(all) struct Lent[T] {
   item : T
@@ -52,20 +71,74 @@ pub fn[T : @debug.Debug] Lent::to_repr(Self[T]) -> @debug.Repr
 pub(all) struct Limits {
   size : Int32
   idle : Int32
+  min_idle : Int32
   keep : @moondate.Span
   life : @moondate.Span
+  life_jitter : Double
 }
+pub fn Limits::effective_life(Self, Double) -> Int64
 pub fn Limits::equal(Self, Self) -> Bool
-pub fn Limits::new(size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span) -> Self
+pub fn Limits::new(size? : Int32, idle? : Int32, min_idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, life_jitter? : Double) -> Self
 pub fn Limits::not_equal(Self, Self) -> Bool
 #callsite(autofill(loc))
-pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, min_idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, life_jitter? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
 pub fn Limits::to_repr(Self) -> @debug.Repr
+
+type Maglev
+pub fn Maglev::len(Self) -> Int32
+pub fn Maglev::lookup(Self, UInt64) -> Int32
+pub fn Maglev::lookup_name(Self, UInt64) -> String?
+pub fn Maglev::new(Array[String], table_size? : Int32) -> Self
+pub fn Maglev::rebuild(Self, Array[String]) -> Unit
+pub fn Maglev::table_len(Self) -> Int32
+pub impl Balancer for Maglev
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OutlierConfig {
+  consecutive_errors : Int32
+  base_eject : @moondate.Span
+  max_eject_percent : Int32
+  success_rate_stdev : Double
+  min_hosts : Int32
+  min_requests : Int64
+  interval : @moondate.Span
+}
+pub fn OutlierConfig::equal(Self, Self) -> Bool
+pub fn OutlierConfig::new(consecutive_errors? : Int32, base_eject? : @moondate.Span, max_eject_percent? : Int32, success_rate_stdev? : Double, min_hosts? : Int32, min_requests? : Int64, interval? : @moondate.Span) -> Self
+pub fn OutlierConfig::not_equal(Self, Self) -> Bool
+#callsite(autofill(loc))
+pub fn OutlierConfig::resolve(config? : Self, consecutive_errors? : Int32, base_eject? : @moondate.Span, max_eject_percent? : Int32, success_rate_stdev? : Double, min_hosts? : Int32, min_requests? : Int64, interval? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+pub fn OutlierConfig::to_repr(Self) -> @debug.Repr
+
+type OutlierDetector
+pub fn OutlierDetector::eject_count(Self, Int32) -> Int32
+pub fn OutlierDetector::ejected_count(Self, Int64) -> Int32
+pub fn OutlierDetector::evaluate(Self, Int64) -> Array[Int32]
+pub fn OutlierDetector::host_count(Self) -> Int32
+pub fn OutlierDetector::is_ejected(Self, Int32, Int64) -> Bool
+pub fn OutlierDetector::max_ejectable(Self) -> Int32
+pub fn OutlierDetector::new(Int32, config? : OutlierConfig, now? : Int64) -> Self
+pub fn OutlierDetector::record(Self, Int32, Bool, Int64) -> Bool
+pub fn OutlierDetector::record_class(Self, Int32, @moonward.ErrorClass, Int64) -> Bool
+pub fn OutlierDetector::uneject(Self, Int32) -> Unit
+
+type PeakEwma
+pub fn PeakEwma::acquire(Self, Int32) -> Unit
+pub fn PeakEwma::ensure(Self, Int32, now? : Int64) -> Unit
+pub fn PeakEwma::ewma_of(Self, Int32) -> Double
+pub fn PeakEwma::inflight_of(Self, Int32) -> Int32
+pub fn PeakEwma::new(Int32, config? : EwmaConfig, now? : Int64) -> Self
+pub fn PeakEwma::node_count(Self) -> Int32
+pub fn PeakEwma::pick(Self, Int32, Int64, first~ : Double, second~ : Double) -> Int32
+pub fn PeakEwma::release(Self, Int32, Int64, Bool, Int64) -> Unit
+pub fn PeakEwma::score(Self, Int32, Int64) -> Double
+pub impl Balancer for PeakEwma
 
 type Pool[T]
 pub fn[T] Pool::books(Self[T]) -> Books
 pub fn[T] Pool::busy(Self[T]) -> Int32
 pub fn[T] Pool::close(Self[T]) -> Array[T]
+pub fn[T] Pool::deficit(Self[T]) -> Int32
 pub fn[T] Pool::drop(Self[T], T) -> Unit
 pub fn[T] Pool::evict(Self[T], Int64) -> Array[T]
 pub fn[T, C : @moonsync.Clock] Pool::evict_with_clock(Self[T], C) -> Array[T]
@@ -84,13 +157,25 @@ pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(Self[T], T, Int64, 
 pub fn[T] Pool::take(Self[T], Int64, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -> Taken[T]
 pub fn[T, C : @moonsync.Clock] Pool::take_with_clock(Self[T], C, roll? : Double, cpu? : Int32) -> Taken[T]
 pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -> Unit
+pub fn[T] Pool::warm(Self[T], T, Int64, roll? : Double) -> Bool
 #callsite(autofill(loc))
 pub fn[T, R] Pool::with_lease(Self[T], Int64, () -> T raise, (T) -> R raise, on_stale? : (T) -> Unit, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -> R? raise
 pub impl[T] @moonsync.Closable for Pool[T]
 
+type Rendezvous
+pub fn Rendezvous::add(Self, String, weight? : Double) -> Unit
+pub fn Rendezvous::len(Self) -> Int32
+pub fn Rendezvous::name_at(Self, Int32) -> String?
+pub fn Rendezvous::new(weights? : Array[(String, Double)], load_factor? : Double) -> Self
+pub fn Rendezvous::pick(Self, UInt64) -> Int32
+pub fn Rendezvous::pick_bounded(Self, UInt64, ArrayView[Int32]) -> Int32
+pub fn Rendezvous::remove(Self, String) -> Bool
+pub impl Balancer for Rendezvous
+
 type RoundRobin
 pub fn RoundRobin::new() -> Self
 pub fn RoundRobin::pick(Self, Int32) -> Int32
+pub impl Balancer for RoundRobin
 
 pub(all) enum Taken[T] {
   Ready(T)
@@ -115,6 +200,7 @@ pub fn Ward::resolve(config? : Self, breaker? : @moonward.Breaker, bucket? : @mo
 type Weighted
 pub fn Weighted::new() -> Self
 pub fn Weighted::pick(Self, ArrayView[(String, Int32)]) -> Int32
+pub impl Balancer for Weighted
 
 // Type aliases
 pub using @moonward {type Backoff}
@@ -130,3 +216,14 @@ pub using @moonward {type Jitter}
 pub using @moonward {type Sliding}
 
 // Traits
+pub(open) trait Balancer {
+  fn pick_node(Self, Int32, key~ : UInt64, now~ : Int64, roll~ : Double) -> Int32
+  fn on_feedback(Self, Int32, Int64, Bool, Int64) -> Unit = _
+}
+
+pub(open) trait Lifecycle {
+  async fn create() -> Self
+  async fn validate(Self) -> Bool = _
+  async fn recycle(Self) -> Bool = _
+  async fn destroy(Self) -> Unit = _
+}

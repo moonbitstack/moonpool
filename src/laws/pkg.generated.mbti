@@ -2,11 +2,25 @@
 package "moonbitstack/moonpool/laws"
 
 // Values
+pub fn jump_hash_bounds(Int32, Int32) -> Int32
+
+pub fn life_jitter_positive(Int64, Int64, Int64) -> Int64
+
+pub fn outlier_panic_cap(Int32, Int32, Int32) -> Bool
+
 pub fn pool_acquire_invariant(Int32, Int32, Int32) -> Int32
 
 pub fn pool_live_invariant(Int32, Int32, Int32) -> Int32
 
+pub fn pool_min_idle_deficit(Int32, Int32, Int32) -> Int32
+
 pub fn pool_release_invariant(Int32, Int32) -> Int32
+
+pub fn pool_stale_invariant(Int32, Int32, Int32) -> Int32
+
+pub fn pool_unmade_invariant(Int32, Int32, Int32) -> Int32
+
+pub fn weighted_zero_sum_step(Int32, Int32, Int32, Int32, Int32, Int32) -> Int32
 
 // Errors
 

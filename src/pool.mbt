@@ -25,28 +25,33 @@ pub(all) enum Taken[T] {
 }
 
 ///|
-/// An idle resource: what it is, when it was made, and when it last came back.
+/// An idle resource: what it is, when it was made, its jittered expiry time, and
+/// when it last came back.
 priv struct Resting[T] {
   item : T
   born : Int64
+  expires_at : Int64
   rested : Int64
 }
 
 ///|
-/// A resource out on loan: its birth survives the loan, `since` is when this loan
-/// began, and the ward's promise and lease are settled when it comes back.
+/// A resource out on loan: its birth and jittered expiry survive the loan,
+/// `since` is when this loan began, and the ward's promise and lease are settled
+/// when it comes back.
 priv struct Loan[T] {
   item : T
   born : Int64
+  expires_at : Int64
   since : Int64
   ticket : @moonward.Ticket?
   lease : @moonward.Lease?
 }
 
 ///|
-/// A `Make` that has not ended yet: the room it reserved, and what the ward holds
-/// until it is settled.
+/// A `Make` that has not ended yet: the room it reserved, the jitter roll saved
+/// for staggered lifetime assignment, and what the ward holds until settled.
 priv struct Reserved {
+  roll : Double
   promise : @moonward.Promise?
   ticket : @moonward.Ticket?
   lease : @moonward.Lease?
@@ -59,13 +64,8 @@ priv struct Reserved {
 /// it knows is how many are live, which are idle, which are lent and since when
 /// each was made, and which have sat or lived long enough to be let go.
 ///
-/// Time is passed in as whatever the caller's clock reads, in nanoseconds; the
-/// value's origin does not matter because only differences are used. That is what
-/// makes a test drive a pool through an hour in three lines.
-///
-/// A lent resource is recognised on its way back by identity, which is what every
-/// connection handle has. That is how its birth survives the loan: a pool that
-/// stamped a returned resource as new would never retire one by age, however old.
+/// Time is passed in nanoseconds; only differences are used.
+/// Lent resources are matched on return by physical identity.
 struct Pool[T] {
   limits : Limits
   ward : Ward
@@ -125,6 +125,28 @@ pub fn[T] Pool::busy(self : Pool[T]) -> Int32 {
 }
 
 ///|
+/// How many additional resources should be pre-warmed to reach `min_idle`
+/// without exceeding `size` (or `idle` when set).
+pub fn[T] Pool::deficit(self : Pool[T]) -> Int32 {
+  if self.limits.min_idle <= 0 {
+    return 0
+  }
+  let mut target = self.limits.min_idle
+  if self.limits.size > 0 && target > self.limits.size {
+    target = self.limits.size
+  }
+  if self.limits.idle > 0 && target > self.limits.idle {
+    target = self.limits.idle
+  }
+  let live = self.live()
+  if target > live {
+    target - live
+  } else {
+    0
+  }
+}
+
+///|
 /// The gauges and counters together, as one reading.
 pub fn[T] Pool::books(self : Pool[T]) -> Books {
   {
@@ -140,20 +162,6 @@ pub fn[T] Pool::books(self : Pool[T]) -> Books {
     deferred: self.deferred,
     shed: self.shed,
   }
-}
-
-///|
-/// Every resource that is out on loan, with how long it has been out.
-///
-/// A pool cannot know which loan was forgotten: only the caller knows how long its
-/// own work may take. So the pool tells the truth and the caller sets the
-/// threshold — anything held longer than that is a leak to log against the item.
-pub fn[T] Pool::loans(self : Pool[T], now : Int64) -> Array[Lent[T]] {
-  let out : Array[Lent[T]] = []
-  for loan in self.out {
-    out.push({ item: loan.item, held: { nanos: now - loan.since, }, })
-  }
-  out
 }
 
 ///|
@@ -179,7 +187,7 @@ pub fn[T] Pool::take(
 ) -> Taken[T] {
   ignore(loc)
   if self.free.last() is Some(rested) &&
-    self.expired(rested.born, rested.rested, now) {
+    self.expired(rested.born, rested.expires_at, rested.rested, now) {
     self.free.pop() |> ignore
     self.retired += 1
     return Stale(rested.item)
@@ -213,6 +221,7 @@ pub fn[T] Pool::take(
     self.out.push({
       item: rested.item,
       born: rested.born,
+      expires_at: rested.expires_at,
       since: now,
       ticket,
       lease,
@@ -253,7 +262,7 @@ pub fn[T] Pool::take(
       }
     None => None
   }
-  self.making.push({ promise, ticket, lease, })
+  self.making.push({ roll, promise, ticket, lease, })
   Make
 }
 
@@ -281,10 +290,13 @@ pub fn[T] Pool::made(self : Pool[T], item : T, now : Int64) -> Unit {
     }
     return
   }
+  let life_ns = self.limits.effective_life(reserved.roll)
+  let expires_at = if life_ns > 0L { now + life_ns } else { 0L }
   self.loans += 1
   self.out.push({
     item,
     born: now,
+    expires_at,
     since: now,
     ticket: reserved.ticket,
     lease: reserved.lease,
@@ -323,229 +335,37 @@ pub fn[T] Pool::unmade(
 }
 
 ///|
-/// The oldest reservation and what the ward holds for it, or nothing at all
-/// when there is none.
-fn[T] Pool::reservation(self : Pool[T]) -> Reserved {
-  if self.making.length() == 0 {
-    { promise: None, ticket: None, lease: None, }
-  } else {
-    self.making.remove(0)
-  }
-}
-
-///|
-/// Hand one back, keeping the birth it was lent with.
-///
-/// `false` means the pool did not keep it and the caller should close it: there were
-/// already enough idle. A resource that is broken goes to [`Pool::drop`] instead,
-/// because a pool that kept it would hand it to the next caller.
-///
-/// A resource the pool does not recognise is one made after a `Make` without
-/// [`Pool::made`] being called: it fills the room `take` reserved and is taken as
-/// born `now`.
-///
-/// One the pool is already holding idle answers `false` as well: a resource handed
-/// back twice would otherwise sit in two seats, and a later `take` would lend the same
-/// handle to two callers.
-pub fn[T] Pool::give(self : Pool[T], item : T, now : Int64) -> Bool {
-  if self.resting(item) {
+/// Register a freshly pre-warmed resource directly into the idle stack without
+/// loaning it out, respecting `size`, `idle`, and `life_jitter`.
+pub fn[T] Pool::warm(
+  self : Pool[T],
+  item : T,
+  now : Int64,
+  roll~ : Double = 0.5,
+) -> Bool {
+  if self.limits.size > 0 && self.live() >= self.limits.size {
     return false
-  }
-  let loan = self.recall(item, now)
-  if loan.ticket is Some(t) {
-    t.pass(now)
-  }
-  if loan.lease is Some(l) {
-    l.pass(now)
   }
   if self.limits.idle > 0 && self.free.length() >= self.limits.idle {
     return false
   }
-  self.free.push({ item, born: loan.born, rested: now, })
+  if self.holds(item) {
+    return false
+  }
+  let life_ns = self.limits.effective_life(roll)
+  let expires_at = if life_ns > 0L { now + life_ns } else { 0L }
+  self.made += 1
+  self.free.push({ item, born: now, expires_at, rested: now, })
   true
 }
 
 ///|
-/// Say a lent resource is not coming back, because it broke.
-///
-/// This is what keeps the live count honest: without it a failed connection would
-/// hold a slot for ever and the pool would stop making new ones.
-pub fn[T] Pool::drop(self : Pool[T], item : T) -> Unit {
-  let loan = self.recall(item, 0L)
-  if loan.ticket is Some(t) {
-    t.fail()
+/// The oldest reservation and what the ward holds for it, or nothing at all
+/// when there is none.
+fn[T] Pool::reservation(self : Pool[T]) -> Reserved {
+  if self.making.length() == 0 {
+    { roll: 1.0, promise: None, ticket: None, lease: None, }
+  } else {
+    self.making.remove(0)
   }
-  if loan.lease is Some(l) {
-    l.ignore()
-  }
-}
-
-///|
-/// Return or discard a lent resource according to a classified error.
-///
-/// `Broken` drops the slot (`false`); `Refused` and `Exceeded` treat the
-/// resource itself as healthy and hand it back via [`Pool::give`].
-pub fn[T] Pool::release_classified(
-  self : Pool[T],
-  item : T,
-  now : Int64,
-  cls : @moonward.ErrorClass,
-) -> Bool {
-  match cls {
-    @moonward.Broken => {
-      self.drop(item)
-      false
-    }
-    @moonward.Refused | @moonward.Exceeded => self.give(item, now)
-  }
-}
-
-///|
-/// Return or discard a lent resource according to an [`ErrorClassified`] error.
-pub fn[T, E : @moonward.ErrorClassified] Pool::release_error(
-  self : Pool[T],
-  item : T,
-  now : Int64,
-  err : E,
-) -> Bool {
-  self.release_classified(
-    item,
-    now,
-    @moonward.ErrorClassified::error_class(err),
-  )
-}
-
-///|
-/// Every idle resource that has sat longer than `keep` or lived longer than `life`,
-/// removed from the pool and handed back for the caller to close.
-///
-/// Called on a timer by whoever owns the runtime. `take` hands a stale one back too,
-/// so a resource is never lost for want of the timer having run.
-pub fn[T] Pool::evict(self : Pool[T], now : Int64) -> Array[T] {
-  let gone : Array[T] = []
-  let keep : Array[Resting[T]] = []
-  for rested in self.free {
-    if self.expired(rested.born, rested.rested, now) {
-      gone.push(rested.item)
-    } else {
-      keep.push(rested)
-    }
-  }
-  self.free.clear()
-  for rested in keep {
-    self.free.push(rested)
-  }
-  self.retired += gone.length().to_int64()
-  gone
-}
-
-///|
-/// Everything the pool holds idle, emptied out for the caller to close — what a
-/// shutdown does. Lent resources are the borrowers' to return; each comes back
-/// through `give` and can be closed then.
-pub fn[T] Pool::close(self : Pool[T]) -> Array[T] {
-  let out : Array[T] = []
-  for rested in self.free {
-    out.push(rested.item)
-  }
-  self.free.clear()
-  out
-}
-
-///|
-/// Take a lent resource off the books, answering the loan it was lent with.
-///
-/// One the pool never lent answers `fallback` for its birth, and takes over the
-/// oldest reservation if there is one: it is the resource a `Make` asked for,
-/// coming back without having been registered.
-fn[T] Pool::recall(self : Pool[T], item : T, fallback : Int64) -> Loan[T] {
-  for i, lent in self.out {
-    if physical_equal(lent.item, item) {
-      self.out.remove(i) |> ignore
-      return lent
-    }
-  }
-  let reserved = self.reservation()
-  {
-    item,
-    born: fallback,
-    since: fallback,
-    ticket: reserved.ticket,
-    lease: reserved.lease,
-  }
-}
-
-///|
-/// Whether this very resource is already sitting idle.
-fn[T] Pool::resting(self : Pool[T], item : T) -> Bool {
-  for rested in self.free {
-    if physical_equal(rested.item, item) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-/// Whether the pool already holds this very resource, idle or lent.
-fn[T] Pool::holds(self : Pool[T], item : T) -> Bool {
-  if self.resting(item) {
-    return true
-  }
-  for loan in self.out {
-    if physical_equal(loan.item, item) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-/// Whether a resource born at `born` and idle since `rested` is too old to hand out.
-fn[T] Pool::expired(
-  self : Pool[T],
-  born : Int64,
-  rested : Int64,
-  now : Int64,
-) -> Bool {
-  if self.limits.keep.nanos > 0L && now - rested >= self.limits.keep.nanos {
-    return true
-  }
-  if self.limits.life.nanos > 0L && now - born >= self.limits.life.nanos {
-    return true
-  }
-  false
-}
-
-///|
-/// Acquire or make a resource from `self`, execute `f`, and automatically
-/// return the resource via `give` in `defer` even if `f` raises.
-#callsite(autofill(loc))
-pub fn[T, R] Pool::with_lease(
-  self : Pool[T],
-  now : Int64,
-  make : () -> T raise,
-  f : (T) -> R raise,
-  on_stale~ : (T) -> Unit = fn(_) { () },
-  roll~ : Double = 0.5,
-  cpu~ : Int32 = 0,
-  loc~ : SourceLoc,
-) -> R? raise {
-  ignore(loc)
-  let mut item : T? = None
-  while item is None {
-    match self.take(now, roll~, cpu~) {
-      Ready(x) => item = Some(x)
-      Stale(old) => on_stale(old)
-      Make => {
-        let x = make()
-        self.made(x, now)
-        item = Some(x)
-      }
-      Wait | Later(_) | Shed => return None
-    }
-  }
-  let x = item.unwrap()
-  defer ignore(self.give(x, now))
-  Some(f(x))
 }

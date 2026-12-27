@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpool"
 
-version = "0.6.2"
+version = "0.7.0"
 
 readme = "README.md"
 
@@ -37,10 +37,10 @@ keywords = [
 description = "Resource pools, backoff retries and flow control for MoonBit."
 
 import {
-  "moonbitstack/moondate@0.4.0",
-  "moonbitstack/moonknob@0.4.0",
-  "moonbitstack/moonward@0.4.2",
-  "moonbitstack/moonsync@0.3.2",
+  "moonbitstack/moondate@0.5.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/moonward@0.5.0",
+  "moonbitstack/moonsync@0.4.0",
   "moonbitlang/async@0.22.11",
 }
 

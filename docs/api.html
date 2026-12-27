@@ -43,23 +43,66 @@
   <aside class="api-nav" aria-label="Contents">
     <h4>Values</h4><ol>
 <li><a href="#pool-backoff">backoff</a></li>
+<li><a href="#pool-ewma_config">ewma_config</a></li>
 <li><a href="#pool-forever">forever</a></li>
 <li><a href="#pool-limits">limits</a></li>
+<li><a href="#pool-outlier_config">outlier_config</a></li>
 <li><a href="#pool-ward">ward</a></li>
 </ol>
 <h4>Types</h4><ol>
 <li><a href="#pool-Books">Books</a><ol class="sub">
 </ol></li>
+<li><a href="#pool-EwmaConfig">EwmaConfig</a><ol class="sub">
+<li><a href="#pool-EwmaConfig-new">new</a></li>
+<li><a href="#pool-EwmaConfig-resolve">resolve</a></li>
+</ol></li>
 <li><a href="#pool-Lent">Lent</a><ol class="sub">
 </ol></li>
 <li><a href="#pool-Limits">Limits</a><ol class="sub">
+<li><a href="#pool-Limits-effective_life">effective_life</a></li>
 <li><a href="#pool-Limits-new">new</a></li>
 <li><a href="#pool-Limits-resolve">resolve</a></li>
+</ol></li>
+<li><a href="#pool-Maglev">Maglev</a><ol class="sub">
+<li><a href="#pool-Maglev-len">len</a></li>
+<li><a href="#pool-Maglev-lookup">lookup</a></li>
+<li><a href="#pool-Maglev-lookup_name">lookup_name</a></li>
+<li><a href="#pool-Maglev-new">new</a></li>
+<li><a href="#pool-Maglev-rebuild">rebuild</a></li>
+<li><a href="#pool-Maglev-table_len">table_len</a></li>
+</ol></li>
+<li><a href="#pool-OutlierConfig">OutlierConfig</a><ol class="sub">
+<li><a href="#pool-OutlierConfig-new">new</a></li>
+<li><a href="#pool-OutlierConfig-resolve">resolve</a></li>
+</ol></li>
+<li><a href="#pool-OutlierDetector">OutlierDetector</a><ol class="sub">
+<li><a href="#pool-OutlierDetector-eject_count">eject_count</a></li>
+<li><a href="#pool-OutlierDetector-ejected_count">ejected_count</a></li>
+<li><a href="#pool-OutlierDetector-evaluate">evaluate</a></li>
+<li><a href="#pool-OutlierDetector-host_count">host_count</a></li>
+<li><a href="#pool-OutlierDetector-is_ejected">is_ejected</a></li>
+<li><a href="#pool-OutlierDetector-max_ejectable">max_ejectable</a></li>
+<li><a href="#pool-OutlierDetector-new">new</a></li>
+<li><a href="#pool-OutlierDetector-record">record</a></li>
+<li><a href="#pool-OutlierDetector-record_class">record_class</a></li>
+<li><a href="#pool-OutlierDetector-uneject">uneject</a></li>
+</ol></li>
+<li><a href="#pool-PeakEwma">PeakEwma</a><ol class="sub">
+<li><a href="#pool-PeakEwma-acquire">acquire</a></li>
+<li><a href="#pool-PeakEwma-ensure">ensure</a></li>
+<li><a href="#pool-PeakEwma-ewma_of">ewma_of</a></li>
+<li><a href="#pool-PeakEwma-inflight_of">inflight_of</a></li>
+<li><a href="#pool-PeakEwma-new">new</a></li>
+<li><a href="#pool-PeakEwma-node_count">node_count</a></li>
+<li><a href="#pool-PeakEwma-pick">pick</a></li>
+<li><a href="#pool-PeakEwma-release">release</a></li>
+<li><a href="#pool-PeakEwma-score">score</a></li>
 </ol></li>
 <li><a href="#pool-Pool">Pool</a><ol class="sub">
 <li><a href="#pool-Pool-books">books</a></li>
 <li><a href="#pool-Pool-busy">busy</a></li>
 <li><a href="#pool-Pool-close">close</a></li>
+<li><a href="#pool-Pool-deficit">deficit</a></li>
 <li><a href="#pool-Pool-drop">drop</a></li>
 <li><a href="#pool-Pool-evict">evict</a></li>
 <li><a href="#pool-Pool-evict_with_clock">evict_with_clock</a></li>
@@ -77,7 +120,17 @@
 <li><a href="#pool-Pool-take">take</a></li>
 <li><a href="#pool-Pool-take_with_clock">take_with_clock</a></li>
 <li><a href="#pool-Pool-unmade">unmade</a></li>
+<li><a href="#pool-Pool-warm">warm</a></li>
 <li><a href="#pool-Pool-with_lease">with_lease</a></li>
+</ol></li>
+<li><a href="#pool-Rendezvous">Rendezvous</a><ol class="sub">
+<li><a href="#pool-Rendezvous-add">add</a></li>
+<li><a href="#pool-Rendezvous-len">len</a></li>
+<li><a href="#pool-Rendezvous-name_at">name_at</a></li>
+<li><a href="#pool-Rendezvous-new">new</a></li>
+<li><a href="#pool-Rendezvous-pick">pick</a></li>
+<li><a href="#pool-Rendezvous-pick_bounded">pick_bounded</a></li>
+<li><a href="#pool-Rendezvous-remove">remove</a></li>
 </ol></li>
 <li><a href="#pool-RoundRobin">RoundRobin</a><ol class="sub">
 <li><a href="#pool-RoundRobin-new">new</a></li>
@@ -95,6 +148,7 @@
 </ol></li>
 </ol>
 <h4>Functions</h4><ol>
+<li><a href="#pool-jump_hash">jump_hash</a></li>
 <li><a href="#pool-pick">pick</a></li>
 </ol>
 <h4>Re-exported</h4><ol>
@@ -115,7 +169,7 @@
         Every public type, method and value of the package. A signature is what the compiler
         reports, and the note under it is the one written beside the code.
       </p>
-      <p class="tiny dim" style="margin-top:0.7rem">1 package · 48 public items</p>
+      <p class="tiny dim" style="margin-top:0.7rem">1 package · 96 public items</p>
     </header>
 
     <div class="api-filter">
@@ -132,6 +186,11 @@
 
 <pre class="sig">pub let backoff : @moonward.Backoff</pre>
 </div>
+<div class="entry" id="pool-ewma_config">
+<h3><span class="kind">let</span>ewma_config</h3>
+<p>Preset configuration: 10s decay window, 50ms failure penalty, 1ms initial RTT.</p>
+<pre class="sig">pub let ewma_config : EwmaConfig</pre>
+</div>
 <div class="entry" id="pool-forever">
 <h3><span class="kind">let</span>forever</h3>
 <p>A span meaning "no limit", which is what zero is taken to mean for the two ages: a resource with no maximum age is never too old.</p>
@@ -141,6 +200,11 @@
 <h3><span class="kind">let</span>limits</h3>
 <p>The preset: ten live at once, ten of them allowed to sit idle, discarded after thirty minutes idle and never by age. Ten live is what most services settle on, and thirty minutes is long enough that a warm pool survives a quiet spell. Keeping <code>idle</code> equal to <code>size</code> means a pool that grew under load does not immediately throw away what it just made.</p>
 <pre class="sig">pub let limits : Limits</pre>
+</div>
+<div class="entry" id="pool-outlier_config">
+<h3><span class="kind">let</span>outlier_config</h3>
+<p>Preset configuration: 5 consecutive errors, 30s base ejection, 50% panic cap.</p>
+<pre class="sig">pub let outlier_config : OutlierConfig</pre>
 </div>
 <div class="entry" id="pool-ward">
 <h3><span class="kind">let</span>ward</h3>
@@ -154,6 +218,22 @@
 <pre class="sig">pub(all) struct Books {</pre>
 <ul class="variants"><li>live : Int32</li><li>idle : Int32</li><li>busy : Int32</li><li>made : Int64</li><li>failed : Int64</li><li>loans : Int64</li><li>reused : Int64</li><li>retired : Int64</li><li>waited : Int64</li><li>deferred : Int64</li><li>shed : Int64</li></ul>
 </div>
+<div class="entry" id="pool-EwmaConfig">
+<h3><span class="kind ty">struct</span>EwmaConfig</h3>
+<p>Configuration for PeakEwma latency-aware load balancing.</p>
+<pre class="sig">pub(all) struct EwmaConfig {</pre>
+<ul class="variants"><li>decay : @moondate.Span</li><li>penalty : @moondate.Span</li><li>default_rtt : @moondate.Span</li></ul>
+</div>
+<div class="entry" id="pool-EwmaConfig-new">
+<h3><span class="kind">fn</span>EwmaConfig::new</h3>
+
+<pre class="sig">pub fn EwmaConfig::new(decay? : @moondate.Span, penalty? : @moondate.Span, default_rtt? : @moondate.Span) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-EwmaConfig-resolve">
+<h3><span class="kind">fn</span>EwmaConfig::resolve</h3>
+<p>Resolve a base <code>EwmaConfig</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+<pre class="sig">pub fn EwmaConfig::resolve(config? : Self, decay? : @moondate.Span, penalty? : @moondate.Span, default_rtt? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
+</div>
 <div class="entry" id="pool-Lent">
 <h3><span class="kind ty">struct</span>Lent</h3>
 <p>A resource that is out on loan: what it is, and how long it has been gone. A caller compares <code>held</code> with its own threshold to find a loan that was never given back — what a leak detector logs, with the item so the borrower can be traced.</p>
@@ -164,21 +244,182 @@
 <h3><span class="kind ty">struct</span>Limits</h3>
 <p>The limits a pool holds itself to. The preset is limits. Build another with Limits::new, or update one in place with <code>{ ..limits, size: 32 }</code>. Zero means no ceiling, for <code>size</code>, for <code>idle</code> and for both ages. A caller that wants nothing kept idle closes what it borrowed instead of giving it back.</p>
 <pre class="sig">pub(all) struct Limits {</pre>
-<ul class="variants"><li>size : Int32</li><li>idle : Int32</li><li>keep : @moondate.Span</li><li>life : @moondate.Span</li></ul>
+<ul class="variants"><li>size : Int32</li><li>idle : Int32</li><li>min_idle : Int32</li><li>keep : @moondate.Span</li><li>life : @moondate.Span</li><li>life_jitter : Double</li></ul>
+</div>
+<div class="entry" id="pool-Limits-effective_life">
+<h3><span class="kind">fn</span>Limits::effective_life</h3>
+<p>Compute a resource's lifetime in nanoseconds with negative jitter applied. Returns <code>0L</code> when <code>life</code> is zero or negative (no maximum age). Otherwise returns a value in <code>[life * (1 - jitter), life]</code> (clamped to at least <code>1L</code>).</p>
+<pre class="sig">pub fn Limits::effective_life(Self, Double) -&gt; Int64</pre>
 </div>
 <div class="entry" id="pool-Limits-new">
 <h3><span class="kind">fn</span>Limits::new</h3>
 <p>Limits by name, every knob with the preset's value.</p>
-<pre class="sig">pub fn Limits::new(size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span) -&gt; Self</pre>
+<pre class="sig">pub fn Limits::new(size? : Int32, idle? : Int32, min_idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, life_jitter? : Double) -&gt; Self</pre>
 </div>
 <div class="entry" id="pool-Limits-resolve">
 <h3><span class="kind">fn</span>Limits::resolve</h3>
 <p>Resolve a base <code>Limits</code> config against flat overrides using <code>@moonknob</code> precedence.</p>
-<pre class="sig">pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
+<pre class="sig">pub fn Limits::resolve(config? : Self, size? : Int32, idle? : Int32, min_idle? : Int32, keep? : @moondate.Span, life? : @moondate.Span, life_jitter? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-Maglev">
+<h3><span class="kind ty">type</span>Maglev</h3>
+<p>Google Maglev O(1) lookup-table consistent hash router. Builds a full prime-sized lookup table (default <code>65537</code>) from per-node double-hash permutations so lookups are a single array read with minimal disruption when backends join or leave.</p>
+<pre class="sig">type Maglev</pre>
+</div>
+<div class="entry" id="pool-Maglev-len">
+<h3><span class="kind">fn</span>Maglev::len</h3>
+
+<pre class="sig">pub fn Maglev::len(Self) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-Maglev-lookup">
+<h3><span class="kind">fn</span>Maglev::lookup</h3>
+<p>O(1) lookup returning the backend index in <code>[0, len)</code>, or <code>-1</code> when empty.</p>
+<pre class="sig">pub fn Maglev::lookup(Self, UInt64) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-Maglev-lookup_name">
+<h3><span class="kind">fn</span>Maglev::lookup_name</h3>
+<p>O(1) lookup returning the backend node name, or <code>None</code> when empty.</p>
+<pre class="sig">pub fn Maglev::lookup_name(Self, UInt64) -&gt; String?</pre>
+</div>
+<div class="entry" id="pool-Maglev-new">
+<h3><span class="kind">fn</span>Maglev::new</h3>
+
+<pre class="sig">pub fn Maglev::new(Array[String], table_size? : Int32) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-Maglev-rebuild">
+<h3><span class="kind">fn</span>Maglev::rebuild</h3>
+<p>Rebuild the lookup table for a new list of node identifiers.</p>
+<pre class="sig">pub fn Maglev::rebuild(Self, Array[String]) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-Maglev-table_len">
+<h3><span class="kind">fn</span>Maglev::table_len</h3>
+
+<pre class="sig">pub fn Maglev::table_len(Self) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-OutlierConfig">
+<h3><span class="kind ty">struct</span>OutlierConfig</h3>
+<p>Configuration for OutlierDetector (Envoy-style ejection with panic cap).</p>
+<pre class="sig">pub(all) struct OutlierConfig {</pre>
+<ul class="variants"><li>consecutive_errors : Int32</li><li>base_eject : @moondate.Span</li><li>max_eject_percent : Int32</li><li>success_rate_stdev : Double</li><li>min_hosts : Int32</li><li>min_requests : Int64</li><li>interval : @moondate.Span</li></ul>
+</div>
+<div class="entry" id="pool-OutlierConfig-new">
+<h3><span class="kind">fn</span>OutlierConfig::new</h3>
+
+<pre class="sig">pub fn OutlierConfig::new(consecutive_errors? : Int32, base_eject? : @moondate.Span, max_eject_percent? : Int32, success_rate_stdev? : Double, min_hosts? : Int32, min_requests? : Int64, interval? : @moondate.Span) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-OutlierConfig-resolve">
+<h3><span class="kind">fn</span>OutlierConfig::resolve</h3>
+<p>Resolve a base <code>OutlierConfig</code> against flat overrides using <code>@moonknob</code> precedence.</p>
+<pre class="sig">pub fn OutlierConfig::resolve(config? : Self, consecutive_errors? : Int32, base_eject? : @moondate.Span, max_eject_percent? : Int32, success_rate_stdev? : Double, min_hosts? : Int32, min_requests? : Int64, interval? : @moondate.Span, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector">
+<h3><span class="kind ty">type</span>OutlierDetector</h3>
+<p>Per-host outlier detector backed by <code>@moonward.Window[@moonward.Tally]</code>. Combines consecutive <code>Broken</code> error ejection with cluster-wide Z-score success-rate outlier ejection, progressive <code>base_eject * eject_count</code> backoff, automatic recovery on expiry, and a strict <code>max_eject_percent</code> panic cap.</p>
+<pre class="sig">type OutlierDetector</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-eject_count">
+<h3><span class="kind">fn</span>OutlierDetector::eject_count</h3>
+
+<pre class="sig">pub fn OutlierDetector::eject_count(Self, Int32) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-ejected_count">
+<h3><span class="kind">fn</span>OutlierDetector::ejected_count</h3>
+
+<pre class="sig">pub fn OutlierDetector::ejected_count(Self, Int64) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-evaluate">
+<h3><span class="kind">fn</span>OutlierDetector::evaluate</h3>
+<p>Evaluate cluster-wide success rates and eject statistical outliers whose success rate falls below <code>mean - success_rate_stdev * stdev</code>, respecting <code>min_hosts</code>, <code>min_requests</code>, and <code>max_eject_percent</code>.</p>
+<pre class="sig">pub fn OutlierDetector::evaluate(Self, Int64) -&gt; Array[Int32]</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-host_count">
+<h3><span class="kind">fn</span>OutlierDetector::host_count</h3>
+
+<pre class="sig">pub fn OutlierDetector::host_count(Self) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-is_ejected">
+<h3><span class="kind">fn</span>OutlierDetector::is_ejected</h3>
+
+<pre class="sig">pub fn OutlierDetector::is_ejected(Self, Int32, Int64) -&gt; Bool</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-max_ejectable">
+<h3><span class="kind">fn</span>OutlierDetector::max_ejectable</h3>
+<p>Maximum number of hosts allowed to be ejected simultaneously under the panic protection threshold.</p>
+<pre class="sig">pub fn OutlierDetector::max_ejectable(Self) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-new">
+<h3><span class="kind">fn</span>OutlierDetector::new</h3>
+
+<pre class="sig">pub fn OutlierDetector::new(Int32, config? : OutlierConfig, now? : Int64) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-record">
+<h3><span class="kind">fn</span>OutlierDetector::record</h3>
+<p>Record a request outcome for <code>host</code> at <code>now</code>. Triggers consecutive-error ejection immediately if the threshold and panic cap allow.</p>
+<pre class="sig">pub fn OutlierDetector::record(Self, Int32, Bool, Int64) -&gt; Bool</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-record_class">
+<h3><span class="kind">fn</span>OutlierDetector::record_class</h3>
+<p>Record an <code>@moonward.ErrorClass</code> outcome: only <code>Broken</code> counts as a failure.</p>
+<pre class="sig">pub fn OutlierDetector::record_class(Self, Int32, @moonward.ErrorClass, Int64) -&gt; Bool</pre>
+</div>
+<div class="entry" id="pool-OutlierDetector-uneject">
+<h3><span class="kind">fn</span>OutlierDetector::uneject</h3>
+
+<pre class="sig">pub fn OutlierDetector::uneject(Self, Int32) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-PeakEwma">
+<h3><span class="kind ty">type</span>PeakEwma</h3>
+<p>Power-of-Two-Choices (P2C) load balancer weighted by Peak EWMA latency. Each node's instantaneous load score is <code>ewma_rtt * (inflight + 1)</code>. Spikes jump immediately to the observed latency and decay exponentially with time constant <code>decay</code>, while failures inject <code>penalty</code> so slow or broken backends are bypassed within a few samples.</p>
+<pre class="sig">type PeakEwma</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-acquire">
+<h3><span class="kind">fn</span>PeakEwma::acquire</h3>
+
+<pre class="sig">pub fn PeakEwma::acquire(Self, Int32) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-ensure">
+<h3><span class="kind">fn</span>PeakEwma::ensure</h3>
+
+<pre class="sig">pub fn PeakEwma::ensure(Self, Int32, now? : Int64) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-ewma_of">
+<h3><span class="kind">fn</span>PeakEwma::ewma_of</h3>
+
+<pre class="sig">pub fn PeakEwma::ewma_of(Self, Int32) -&gt; Double</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-inflight_of">
+<h3><span class="kind">fn</span>PeakEwma::inflight_of</h3>
+
+<pre class="sig">pub fn PeakEwma::inflight_of(Self, Int32) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-new">
+<h3><span class="kind">fn</span>PeakEwma::new</h3>
+
+<pre class="sig">pub fn PeakEwma::new(Int32, config? : EwmaConfig, now? : Int64) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-node_count">
+<h3><span class="kind">fn</span>PeakEwma::node_count</h3>
+
+<pre class="sig">pub fn PeakEwma::node_count(Self) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-pick">
+<h3><span class="kind">fn</span>PeakEwma::pick</h3>
+<p>Choose between two random candidate indices drawn from <code>first</code> and <code>second</code> in <code>[0, 1)</code> by comparing their Peak EWMA load scores.</p>
+<pre class="sig">pub fn PeakEwma::pick(Self, Int32, Int64, first~ : Double, second~ : Double) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-release">
+<h3><span class="kind">fn</span>PeakEwma::release</h3>
+
+<pre class="sig">pub fn PeakEwma::release(Self, Int32, Int64, Bool, Int64) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-PeakEwma-score">
+<h3><span class="kind">fn</span>PeakEwma::score</h3>
+<p>Instantaneous congestion score <code>ewma * (inflight + 1)</code> for node <code>index</code>.</p>
+<pre class="sig">pub fn PeakEwma::score(Self, Int32, Int64) -&gt; Double</pre>
 </div>
 <div class="entry" id="pool-Pool">
 <h3><span class="kind ty">type</span>Pool</h3>
-<p>The bookkeeping of holding a limited number of things. It does not open, close, or wait — a caller with a runtime does all three. What it knows is how many are live, which are idle, which are lent and since when each was made, and which have sat or lived long enough to be let go. Time is passed in as whatever the caller's clock reads, in nanoseconds; the value's origin does not matter because only differences are used. That is what makes a test drive a pool through an hour in three lines. A lent resource is recognised on its way back by identity, which is what every connection handle has. That is how its birth survives the loan: a pool that stamped a returned resource as new would never retire one by age, however old.</p>
+<p>The bookkeeping of holding a limited number of things. It does not open, close, or wait — a caller with a runtime does all three. What it knows is how many are live, which are idle, which are lent and since when each was made, and which have sat or lived long enough to be let go. Time is passed in nanoseconds; only differences are used. Lent resources are matched on return by physical identity.</p>
 <pre class="sig">type Pool[T]</pre>
 </div>
 <div class="entry" id="pool-Pool-books">
@@ -195,6 +436,11 @@
 <h3><span class="kind">fn</span>Pool::close</h3>
 
 <pre class="sig">pub fn[T] Pool::close(Self[T]) -&gt; Array[T]</pre>
+</div>
+<div class="entry" id="pool-Pool-deficit">
+<h3><span class="kind">fn</span>Pool::deficit</h3>
+
+<pre class="sig">pub fn[T] Pool::deficit(Self[T]) -&gt; Int32</pre>
 </div>
 <div class="entry" id="pool-Pool-drop">
 <h3><span class="kind">fn</span>Pool::drop</h3>
@@ -281,10 +527,55 @@
 
 <pre class="sig">pub fn[T] Pool::unmade(Self[T], Int64, roll? : Double) -&gt; Unit</pre>
 </div>
+<div class="entry" id="pool-Pool-warm">
+<h3><span class="kind">fn</span>Pool::warm</h3>
+
+<pre class="sig">pub fn[T] Pool::warm(Self[T], T, Int64, roll? : Double) -&gt; Bool</pre>
+</div>
 <div class="entry" id="pool-Pool-with_lease">
 <h3><span class="kind">fn</span>Pool::with_lease</h3>
 
 <pre class="sig">pub fn[T, R] Pool::with_lease(Self[T], Int64, () -&gt; T raise, (T) -&gt; R raise, on_stale? : (T) -&gt; Unit, roll? : Double, cpu? : Int32, loc~ : SourceLoc) -&gt; R? raise</pre>
+</div>
+<div class="entry" id="pool-Rendezvous">
+<h3><span class="kind ty">type</span>Rendezvous</h3>
+<p>Weighted Highest Random Weight (Rendezvous) consistent hash with optional <code>(1 + epsilon)</code> bounded-load capacity capping. Hot keys skip any bucket whose current load would exceed <code>ceil(load_factor * total_load * node_weight / total_weight)</code> and spill over to the next highest-scoring node.</p>
+<pre class="sig">type Rendezvous</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-add">
+<h3><span class="kind">fn</span>Rendezvous::add</h3>
+<p>Add or update a node with the given positive weight.</p>
+<pre class="sig">pub fn Rendezvous::add(Self, String, weight? : Double) -&gt; Unit</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-len">
+<h3><span class="kind">fn</span>Rendezvous::len</h3>
+
+<pre class="sig">pub fn Rendezvous::len(Self) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-name_at">
+<h3><span class="kind">fn</span>Rendezvous::name_at</h3>
+
+<pre class="sig">pub fn Rendezvous::name_at(Self, Int32) -&gt; String?</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-new">
+<h3><span class="kind">fn</span>Rendezvous::new</h3>
+
+<pre class="sig">pub fn Rendezvous::new(weights? : Array[(String, Double)], load_factor? : Double) -&gt; Self</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-pick">
+<h3><span class="kind">fn</span>Rendezvous::pick</h3>
+<p>Unbounded weighted HRW pick returning node index in <code>[0, len)</code>, or <code>-1</code>.</p>
+<pre class="sig">pub fn Rendezvous::pick(Self, UInt64) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-pick_bounded">
+<h3><span class="kind">fn</span>Rendezvous::pick_bounded</h3>
+<p>Bounded-load weighted HRW pick. Given current active load counts in <code>loads</code>, skips any node whose load has reached its proportional cap <code>ceil(load_factor * (sum(loads) + 1) * w_i / W)</code>. Falls back to the highest-scoring node if all buckets are at capacity.</p>
+<pre class="sig">pub fn Rendezvous::pick_bounded(Self, UInt64, ArrayView[Int32]) -&gt; Int32</pre>
+</div>
+<div class="entry" id="pool-Rendezvous-remove">
+<h3><span class="kind">fn</span>Rendezvous::remove</h3>
+<p>Remove a node by name. Returns <code>true</code> if the node was present.</p>
+<pre class="sig">pub fn Rendezvous::remove(Self, String) -&gt; Bool</pre>
 </div>
 <div class="entry" id="pool-RoundRobin">
 <h3><span class="kind ty">type</span>RoundRobin</h3>
@@ -339,6 +630,11 @@
 <pre class="sig">pub fn Weighted::pick(Self, ArrayView[(String, Int32)]) -&gt; Int32</pre>
 </div>
 <h4 class="group">Functions</h4>
+<div class="entry" id="pool-jump_hash">
+<h3><span class="kind">fn</span>jump_hash</h3>
+<p>Zero-memory Lamping-Veach jump consistent hash. Maps <code>key</code> into <code>[0, buckets)</code> with minimal key reassignment when <code>buckets</code> changes. Returns <code>-1</code> when <code>buckets &lt;= 0</code>.</p>
+<pre class="sig">pub fn jump_hash(UInt64, Int32) -&gt; Int32</pre>
+</div>
 <div class="entry" id="pool-pick">
 <h3><span class="kind">fn</span>pick</h3>
 
@@ -382,7 +678,7 @@
 
 <footer class="site">
   <div class="wrap foot">
-    <span>moonpool <span data-fill="version">0.6.2</span> · Apache-2.0</span>
+    <span>moonpool <span data-fill="version">0.7.0</span> · Apache-2.0</span>
     <nav aria-label="Elsewhere">
       <a href="https://github.com/moonbitstack/moonpool">GitHub</a>
       <a href="https://mooncakes.io/docs/moonbitstack/moonpool">mooncakes</a>

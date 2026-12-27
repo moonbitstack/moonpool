@@ -12,8 +12,10 @@ let sqlalchemy_vectors : Array[Vector] = [
     limits: {
       size: 3,
       idle: 3,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [
       Take(0L),
@@ -37,8 +39,10 @@ let sqlalchemy_vectors : Array[Vector] = [
     limits: {
       size: 1,
       idle: 1,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [Take(0L), Take(0L), Give(0L, 0), Take(0L)],
     takes: [1, -1, 1],
@@ -49,8 +53,10 @@ let sqlalchemy_vectors : Array[Vector] = [
     limits: {
       size: 2,
       idle: 2,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(millis=300L),
+      life_jitter: 0.0,
     },
     steps: [
       Take(0L),
@@ -70,8 +76,10 @@ let sqlalchemy_vectors : Array[Vector] = [
     limits: {
       size: 2,
       idle: 2,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [Take(0L), Take(0L), Drop(0L, 0), Take(0L), Give(0L, 2), Take(0L)],
     takes: [1, 2, 3, 3],
@@ -87,8 +95,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -112,8 +122,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -138,8 +150,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -164,8 +178,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -189,8 +205,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -225,8 +243,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -251,8 +271,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -276,8 +298,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -301,8 +325,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -327,8 +353,10 @@ fn sqlalchemy_traces_1() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -358,8 +386,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -383,8 +413,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -409,8 +441,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -434,8 +468,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -470,8 +506,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -496,8 +534,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -521,8 +561,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -557,8 +599,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -582,8 +626,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -607,8 +653,10 @@ fn sqlalchemy_traces_2() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -638,8 +686,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -663,8 +713,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -699,8 +751,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -725,8 +779,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -750,8 +806,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -775,8 +833,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -801,8 +861,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -826,8 +888,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -851,8 +915,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -876,8 +942,10 @@ fn sqlalchemy_traces_3() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -914,8 +982,10 @@ let generic_pool_vectors : Array[Vector] = [
     limits: {
       size: 3,
       idle: 3,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [
       Take(0L),
@@ -939,8 +1009,10 @@ let generic_pool_vectors : Array[Vector] = [
     limits: {
       size: 1,
       idle: 1,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [Take(0L), Take(0L), Give(0L, 0), Take(0L)],
     takes: [1, -1, 1],
@@ -951,8 +1023,10 @@ let generic_pool_vectors : Array[Vector] = [
     limits: {
       size: 2,
       idle: 2,
+      min_idle: 0,
       keep: @moondate.Span::new(millis=300L),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [
       Take(0L),
@@ -972,8 +1046,10 @@ let generic_pool_vectors : Array[Vector] = [
     limits: {
       size: 2,
       idle: 2,
+      min_idle: 0,
       keep: @moondate.Span::new(),
       life: @moondate.Span::new(),
+      life_jitter: 0.0,
     },
     steps: [Take(0L), Take(0L), Drop(0L, 0), Take(0L), Give(0L, 2), Take(0L)],
     takes: [1, 2, 3, 3],
@@ -989,8 +1065,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1014,8 +1092,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1040,8 +1120,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1066,8 +1148,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1091,8 +1175,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1127,8 +1213,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1153,8 +1241,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1178,8 +1268,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1203,8 +1295,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1229,8 +1323,10 @@ fn generic_pool_traces_1() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1260,8 +1356,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1285,8 +1383,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1311,8 +1411,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1336,8 +1438,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1372,8 +1476,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1398,8 +1504,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1423,8 +1531,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1459,8 +1569,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1484,8 +1596,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1509,8 +1623,10 @@ fn generic_pool_traces_2() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1540,8 +1656,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1565,8 +1683,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1601,8 +1721,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1627,8 +1749,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1652,8 +1776,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1677,8 +1803,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1703,8 +1831,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1728,8 +1858,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1753,8 +1885,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 4,
         idle: 4,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1778,8 +1912,10 @@ fn generic_pool_traces_3() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1817,8 +1953,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1842,8 +1980,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1867,8 +2007,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1892,8 +2034,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1917,8 +2061,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1942,8 +2088,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1967,8 +2115,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 2,
         idle: 2,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -1993,8 +2143,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -2018,8 +2170,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 3,
         idle: 3,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),
@@ -2043,8 +2197,10 @@ fn generic_pool_broken_1() -> Array[Vector] {
       limits: {
         size: 1,
         idle: 1,
+        min_idle: 0,
         keep: @moondate.Span::new(),
         life: @moondate.Span::new(),
+        life_jitter: 0.0,
       },
       steps: [
         Take(0L),

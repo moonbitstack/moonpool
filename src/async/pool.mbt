@@ -2,60 +2,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
 ///|
-/// Errors raised by [`AsyncPool`] when an acquisition cannot be satisfied.
-#derive(Eq, Debug)
-pub(all) suberror PoolError {
-  Closed
-  Shed
-  Timeout
-  Exhausted
-}
-
-///|
-pub impl Show for PoolError with fn output(self, logger) {
-  match self {
-    Closed => logger.write_string("Closed")
-    Shed => logger.write_string("Shed")
-    Timeout => logger.write_string("Timeout")
-    Exhausted => logger.write_string("Exhausted")
-  }
-}
-
-///|
-pub extend PoolError with Show::{output, to_string}
-
-///|
-pub impl @moonward.ErrorClassified for PoolError with fn error_class(self) {
-  match self {
-    Closed => @moonward.Broken
-    Shed | Timeout | Exhausted => @moonward.Exceeded
-  }
-}
-
-///|
-pub extend PoolError with @moonward.ErrorClassified::{error_class}
-
-///|
-priv struct Waiter {
-  cond : @masync.CondVar
-  mut cancelled : Bool
-}
-
-///|
 /// Asynchronous, cooperative resource pool built directly on [`@moonpool.Pool`].
-///
-/// Manages creation, optional health checks, FIFO waiter wakeups on release or
-/// discard, and automatic `Broken` eviction via `@moonward.ErrorClass`.
 struct AsyncPool[T] {
   pool : @moonpool.Pool[T]
   create : async () -> T
   destroy : (async (T) -> Unit)?
   health : (async (T) -> Bool)?
+  recycle : (async (T) -> Bool)?
   classify : (Error) -> @moonward.ErrorClass
   now : () -> Int64
   sleep : async (Int64) -> Unit
   wait_timeout : @moondate.Span?
-  waiters : Array[Waiter]
+  max_waiters : Int32
+  fairness : QueueFairness
+  waiters : WaitRing
+  mut active_waiters : Int32
   mut closed : Bool
 }
 
@@ -80,55 +41,112 @@ fn default_classify(_err : Error) -> @moonward.ErrorClass {
 }
 
 ///|
-/// Construct an asynchronous resource pool wrapping `@moonpool.Pool`.
 pub fn[T] AsyncPool::new(
   create : async () -> T,
   destroy? : async (T) -> Unit,
   health? : async (T) -> Bool,
+  recycle? : async (T) -> Bool,
   classify? : (Error) -> @moonward.ErrorClass,
   limits~ : @moonpool.Limits = @moonpool.limits,
   ward~ : @moonpool.Ward = @moonpool.ward,
   now? : () -> Int64,
   sleep? : async (Int64) -> Unit,
   wait_timeout? : @moondate.Span,
+  max_waiters~ : Int32 = 0,
+  fairness~ : QueueFairness = Fifo,
 ) -> AsyncPool[T] {
   {
     pool: @moonpool.Pool::new(limits~, ward~),
     create,
     destroy,
     health,
+    recycle,
     classify: classify.unwrap_or(default_classify),
     now: now.unwrap_or(default_now),
     sleep: sleep.unwrap_or(default_sleep),
     wait_timeout,
-    waiters: [],
+    max_waiters,
+    fairness,
+    waiters: WaitRing::new(),
+    active_waiters: 0,
     closed: false,
   }
 }
 
 ///|
-/// Construct an asynchronous resource pool driven by a `@moonsync.Clock`.
 pub fn[T, C : @sync.Clock] AsyncPool::from_clock(
   clock : C,
   create : async () -> T,
   destroy? : async (T) -> Unit,
   health? : async (T) -> Bool,
+  recycle? : async (T) -> Bool,
   classify? : (Error) -> @moonward.ErrorClass,
   limits~ : @moonpool.Limits = @moonpool.limits,
   ward~ : @moonpool.Ward = @moonpool.ward,
   sleep? : async (Int64) -> Unit,
   wait_timeout? : @moondate.Span,
+  max_waiters~ : Int32 = 0,
+  fairness~ : QueueFairness = Fifo,
 ) -> AsyncPool[T] {
   AsyncPool::new(
     create,
     destroy?,
     health?,
+    recycle?,
     classify?,
     limits~,
     ward~,
     now=() => clock.now_ns(),
     sleep?,
     wait_timeout?,
+    max_waiters~,
+    fairness~,
+  )
+}
+
+///|
+pub fn[T] AsyncPool::from_config(
+  config : AsyncPoolConfig,
+  create : async () -> T,
+  destroy? : async (T) -> Unit,
+  health? : async (T) -> Bool,
+  recycle? : async (T) -> Bool,
+  classify? : (Error) -> @moonward.ErrorClass,
+  now? : () -> Int64,
+  sleep? : async (Int64) -> Unit,
+) -> AsyncPool[T] {
+  AsyncPool::new(
+    create,
+    destroy?,
+    health?,
+    recycle?,
+    classify?,
+    limits=config.limits,
+    ward=config.ward,
+    now?,
+    sleep?,
+    wait_timeout?=config.wait_timeout,
+    max_waiters=config.max_waiters,
+    fairness=config.fairness,
+  )
+}
+
+///|
+pub fn[T : @moonpool.Lifecycle] AsyncPool::from_lifecycle(
+  config~ : AsyncPoolConfig = async_pool_config,
+  classify? : (Error) -> @moonward.ErrorClass,
+  now? : () -> Int64,
+  sleep? : async (Int64) -> Unit,
+) -> AsyncPool[T] {
+  AsyncPool::from_config(
+    config,
+    async fn() { T::create() },
+    destroy=async fn(item) { item.destroy() },
+    health=async fn(item) { item.validate() },
+    recycle=async fn(item) { item.recycle() },
+    classify?,
+    now?,
+    sleep?,
   )
 }
 
@@ -153,19 +171,18 @@ pub fn[T] AsyncPool::busy(self : AsyncPool[T]) -> Int32 {
 }
 
 ///|
+pub fn[T] AsyncPool::deficit(self : AsyncPool[T]) -> Int32 {
+  self.pool.deficit()
+}
+
+///|
 pub fn[T] AsyncPool::is_closed(self : AsyncPool[T]) -> Bool {
   self.closed
 }
 
 ///|
 pub fn[T] AsyncPool::pending_waiters(self : AsyncPool[T]) -> Int32 {
-  let mut count = 0
-  for w in self.waiters {
-    if !w.cancelled {
-      count += 1
-    }
-  }
-  count
+  self.active_waiters
 }
 
 ///|
@@ -179,9 +196,13 @@ async fn[T] AsyncPool::destroy_item(self : AsyncPool[T], item : T) -> Unit {
 
 ///|
 fn[T] AsyncPool::wake_one(self : AsyncPool[T]) -> Unit {
-  while self.waiters.length() > 0 {
-    let w = self.waiters.remove(0)
-    if !w.cancelled {
+  while self.waiters.len > 0 {
+    let opt = match self.fairness {
+      Fifo => self.waiters.pop_front()
+      Lifo => self.waiters.pop_back()
+    }
+    if opt is Some(w) && !w.cancelled {
+      self.active_waiters -= 1
       w.cond.signal()
       return
     }
@@ -190,9 +211,9 @@ fn[T] AsyncPool::wake_one(self : AsyncPool[T]) -> Unit {
 
 ///|
 fn[T] AsyncPool::wake_all(self : AsyncPool[T]) -> Unit {
-  while self.waiters.length() > 0 {
-    let w = self.waiters.remove(0)
-    if !w.cancelled {
+  while self.waiters.len > 0 {
+    if self.waiters.pop_front() is Some(w) && !w.cancelled {
+      self.active_waiters -= 1
       w.cond.signal()
     }
   }
@@ -200,15 +221,22 @@ fn[T] AsyncPool::wake_all(self : AsyncPool[T]) -> Unit {
 
 ///|
 async fn[T] AsyncPool::wait_for_slot(self : AsyncPool[T]) -> Unit {
+  if self.max_waiters > 0 && self.active_waiters >= self.max_waiters {
+    raise Exhausted
+  }
   let waiter : Waiter = { cond: @masync.CondVar::Cond(), cancelled: false, }
   self.waiters.push(waiter)
+  self.active_waiters += 1
   match self.wait_timeout {
     Some(span) if span.nanos > 0L => {
       let ms = ((span.nanos + 999_999L) / 1_000_000L).to_int()
       let timeout_ms = if ms > 0 { ms } else { 1 }
       @masync.with_timeout(timeout_ms, async fn() { waiter.cond.wait() }) catch {
         _ => {
-          waiter.cancelled = true
+          if !waiter.cancelled {
+            waiter.cancelled = true
+            self.active_waiters -= 1
+          }
           raise Timeout
         }
       }
@@ -218,7 +246,6 @@ async fn[T] AsyncPool::wait_for_slot(self : AsyncPool[T]) -> Unit {
 }
 
 ///|
-/// Acquire a healthy resource from the pool, creating or waiting as needed.
 pub async fn[T] AsyncPool::acquire(
   self : AsyncPool[T],
   roll~ : Double = 0.5,
@@ -269,14 +296,19 @@ pub async fn[T] AsyncPool::acquire(
 }
 
 ///|
-/// Return a healthy resource to the pool, destroying it if idle capacity is full
-/// or the pool is already closed.
 pub async fn[T] AsyncPool::release(self : AsyncPool[T], item : T) -> Unit {
   if self.closed {
     self.pool.drop(item)
     self.destroy_item(item)
     self.wake_one()
     return
+  }
+  if self.recycle is Some(reset) {
+    let ok = reset(item) catch { _ => false }
+    if !ok {
+      self.discard(item)
+      return
+    }
   }
   let kept = self.pool.give(item, (self.now)())
   if !kept {
@@ -286,7 +318,6 @@ pub async fn[T] AsyncPool::release(self : AsyncPool[T], item : T) -> Unit {
 }
 
 ///|
-/// Discard a broken resource from the pool and wake the next waiter.
 pub async fn[T] AsyncPool::discard(self : AsyncPool[T], item : T) -> Unit {
   self.pool.drop(item)
   self.destroy_item(item)
@@ -294,7 +325,6 @@ pub async fn[T] AsyncPool::discard(self : AsyncPool[T], item : T) -> Unit {
 }
 
 ///|
-/// Return or discard a resource according to an `@moonward.ErrorClass`.
 pub async fn[T] AsyncPool::release_classified(
   self : AsyncPool[T],
   item : T,
@@ -307,8 +337,6 @@ pub async fn[T] AsyncPool::release_classified(
 }
 
 ///|
-/// Borrow a resource for `body`, releasing on success or classifying any error
-/// via `classify` to decide whether to return or discard the slot.
 pub async fn[T, R] AsyncPool::with_resource(
   self : AsyncPool[T],
   body : async (T) -> R,
@@ -330,7 +358,6 @@ pub async fn[T, R] AsyncPool::with_resource(
 }
 
 ///|
-/// Evict expired idle resources and run `destroy` on each.
 pub async fn[T] AsyncPool::evict(self : AsyncPool[T]) -> Int32 {
   let gone = self.pool.evict((self.now)())
   for item in gone {
@@ -340,8 +367,6 @@ pub async fn[T] AsyncPool::evict(self : AsyncPool[T]) -> Int32 {
 }
 
 ///|
-/// Mark the pool closed, wake all pending waiters with `PoolError::Closed`, and
-/// destroy all currently idle resources.
 pub async fn[T] AsyncPool::close(self : AsyncPool[T]) -> Unit {
   self.closed = true
   self.wake_all()
@@ -349,4 +374,9 @@ pub async fn[T] AsyncPool::close(self : AsyncPool[T]) -> Unit {
   for item in gone {
     self.destroy_item(item)
   }
+}
+
+///|
+pub impl[T] @sync.AsyncClosable for AsyncPool[T] with fn close_async(self) {
+  self.close()
 }

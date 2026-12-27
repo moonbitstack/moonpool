@@ -108,8 +108,10 @@ def vector_lines(scenario, indent):
     out = [f"{pad}{{", f'{pad}  name: "{scenario["name"]}",', f"{pad}  limits: {{"]
     out.append(f'{pad}    size: {scenario["size"]},')
     out.append(f'{pad}    idle: {scenario["idle"]},')
+    out.append(f"{pad}    min_idle: 0,")
     out.append(f"{pad}    keep: {span(scenario['keep_ms']) },")
     out.append(f"{pad}    life: {span(scenario['life_ms']) },")
+    out.append(f"{pad}    life_jitter: 0.0,")
     out.extend([f"{pad}  }},", f"{pad}  steps: ["])
     for step in scenario["steps"]:
         # The plans count milliseconds; a pool's clock is nanoseconds.

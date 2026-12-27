@@ -6,6 +6,7 @@
 // failing backend, a bucket that spaces them out, backoff after a failed one,
 // and a shedder that stops lending when the process is overloaded.
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moondate",
   "moonbitstack/moonknob",
   "moonbitstack/moonward",

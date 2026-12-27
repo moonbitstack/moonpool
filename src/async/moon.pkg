@@ -1,6 +1,7 @@
 import {
   "moonbitstack/moonpool",
   "moonbitstack/moondate",
+  "moonbitstack/moonknob",
   "moonbitstack/moonward",
   "moonbitstack/moonsync" @sync,
   "moonbitlang/async" @masync,
@@ -9,5 +10,8 @@ import {
 // Exclude wasm-gc for async tests until moonc fixes the core/async vs moonbitlang/async scheduler global mismatch.
 
 options(
-  targets: { "async_pool_test.mbt": [ "native", "wasm", "js" ] },
+  targets: {
+    "async_pool_test.mbt": [ "native", "wasm", "js" ],
+    "sota_test.mbt": [ "native", "wasm", "js" ],
+  },
 )
